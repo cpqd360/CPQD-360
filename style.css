@@ -1032,21 +1032,6 @@ body {
     justify-content: flex-end;
 }
 
-.top-bar-content {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    font-size: 14px;
-    color: #FFFFFF;
-    font-weight: 500;
-}
-
-.top-bar-content .share-link {
-    color: #FFFFFF;
-    text-decoration: underline;
-    font-weight: bold;
-}
-
 .footer-content {
     display: flex;
     justify-content: space-between;
@@ -1075,21 +1060,6 @@ body {
     margin-bottom: 4px;
 }
 
-.contact-col {
-    text-align: left;
-    font-size: 15px;
-}
-
-.contact-col a, .contact-col p {
-    color: #222222;
-    text-decoration: none;
-    margin: 2px 0;
-}
-
-.contact-col .form-link {
-    text-decoration: underline;
-}
-
 .footer-bottom-bar {
     background-color: #FFFFFF;
     padding: 15px 60px;
@@ -1097,6 +1067,14 @@ body {
     color: #333333;
     border-top: 1px solid #F0F0F0;
     text-align: center;
+}
+
+.form-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 15px;
+    color: #222222;
+    text-decoration: underline;
 }
 
 /* Eventos: estrutura preparada para dados reais, sem eventos de exemplo. */
