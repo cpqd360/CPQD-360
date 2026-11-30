@@ -44,9 +44,32 @@
     <!-- PROPÓSITO -->
     <section class="home-purpose">
         <!-- Mascote: hoje é só o placeholder; a animação será aplicada em .home-mascot-img -->
+        <!-- WE MOVER -->
         <div class="home-mascot">
-            <span class="home-mascot-bubble">Dúvidas?<br>Fale comigo!</span>
-            <img src="img/Frame 58.svg" alt="Mascote da Bússola da Jornada" class="home-mascot-img">
+
+            <!-- Balão de mensagem -->
+            <span class="home-mascot-bubble" aria-hidden="true">
+                Dúvidas?<br>Fale comigo!
+            </span>
+
+            <!-- Personagem animado e clicável -->
+            <button
+                type="button"
+                class="home-mascot-trigger"
+                id="weMoverTrigger"
+                aria-label="Abrir mensagem do We Mover"
+                aria-haspopup="dialog"
+                aria-controls="weMoverModal">
+
+                <div
+                    id="weMoverAnimation"
+                    class="home-mascot-animation"
+                    role="img"
+                    aria-label="We Mover, mascote animado do CPQD 360">
+                </div>
+
+            </button>
+
         </div>
 
         <div class="home-purpose-text">
@@ -78,6 +101,55 @@
     </div>
 </footer>
 
+<!-- MODAL DO WE MOVER -->
+<div class="wemover-modal" id="weMoverModal" aria-hidden="true">
+
+    <!-- Fundo escurecido -->
+    <div class="wemover-modal-backdrop" data-wemover-close></div>
+
+    <!-- Conteúdo do pop-up -->
+    <section
+        class="wemover-modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="weMoverModalTitle"
+        aria-describedby="weMoverModalMessage"
+        tabindex="-1">
+
+        <!-- Botão fechar -->
+        <button
+            type="button"
+            class="wemover-modal-close"
+            aria-label="Fechar mensagem"
+            data-wemover-close>
+            &times;
+        </button>
+
+        <!-- Mensagem -->
+        <h2 id="weMoverModalTitle">
+            Olá! Como posso ajudar?
+        </h2>
+
+        <p id="weMoverModalMessage">
+            Caso queira sugerir algo, acesse o link do formulário.
+        </p>
+
+        <!-- Link do formulário -->
+        <a href="formulario.html" class="wemover-form-link">
+            Acessar formulário
+        </a>
+
+    </section>
+</div>
+
+<!-- BIBLIOTECA LOTTIE -->
+<script
+    src="https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js"
+    defer>
+</script>
+
+<!-- SCRIPT DO WE MOVER -->
+<script src="wemover.js" defer></script>
 <!-- Sem Leaflet nem script.js: esta tela não tem mapa (o script.js é do mapa.html) -->
 </body>
 </html>
