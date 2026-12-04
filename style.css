@@ -276,8 +276,8 @@ body {
 
 .hero-banner-container {
     width: 100% !important;
-    max-width: 1200px !important;
-    height: 380px !important;
+    max-width: 95% !important;
+    height: 480px !important;
     margin: 0 auto !important;
     display: flex !important;
     justify-content: center !important;
@@ -298,8 +298,9 @@ body {
 
 .hero-banner-img, .hero-banner img, .hero-banner-container img {
     width: 100% !important;
-    max-width: 1200px !important;
-    height: 380px !important;
+    max-width: 95% !important;
+    height: 480px !important;
+    object-position: center 60%;
     object-fit: cover !important;
     display: block !important;
     margin: 0 auto !important;
@@ -705,6 +706,17 @@ body {
     outline: 2px solid var(--cpqd-green-dark);
     outline-offset: 2px;
   }
+
+  .leaflet-popup-content a.popup-details-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    color: #ffffff;
+}
+
+.leaflet-popup-content a.popup-details-btn:hover {
+    color: #ffffff;
+}
 
 /* ===================================================
    SERVIÇOS & GASTRONOMIA (GRID E BOTÕES DUPLOS)
