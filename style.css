@@ -17,7 +17,7 @@
     --white: #FFFFFF;
     --bg-card: rgba(255, 255, 255, 0.95);
     --border-color: #E5E7EB;
-    --font-family: 'Poppins',sans-serif;
+    --font-family: 'Poppins', sans-serif;
 }
 
 * {
@@ -713,28 +713,6 @@ body {
     position: relative;
 }
 
-.sidebar-search-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #ffffff;
-    border: 1px solid #ccc;
-    border-radius: 30px;
-    padding: 0 14px;
-    height: 40px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-    transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.sidebar-search-box:focus-within {
-    border-color: #00BFA5;
-    box-shadow: 0 4px 12px rgba(0, 191, 165, 0.2);
-}
-
-.search-icon-svg {
-    flex-shrink: 0;
-}
-
 #sidebar-search-input {
     flex: 1;
     min-width: 0;
@@ -896,15 +874,19 @@ body {
     gap: 15px;
 }
 
+/* Barra recolhida: sai totalmente da tela pela esquerda */
 .map-sidebar.collapsed {
     transform: translateX(calc(-100% - var(--sidebar-left)));
 }
 
-.map-sidebar.collapsed .map-sidebar-content {
+/* Evita que o Tab foque em itens escondidos */
+.map-sidebar.collapsed .map-sidebar-content,
+.map-sidebar.collapsed > *:not(.sidebar-toggle) {
     visibility: hidden;
     transition: visibility 0s 0.3s;
 }
 
+/* Botão: fica ao lado da barra e continua visível quando ela fecha */
 .sidebar-toggle {
     position: absolute;
     top: 0;
@@ -939,28 +921,6 @@ body {
     transform: rotate(180deg);
 }
 
-.sidebar-search-wrapper {
-    position: relative;
-}
-
-.sidebar-search-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 14px;
-    background: #ffffff;
-    border: 1px solid #cccccc;
-    border-radius: 30px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    transition: border-color 0.3s, box-shadow 0.3s;
-}
-
-.sidebar-search-box:focus-within {
-    border-color: var(--color-teal);
-    box-shadow: 0 4px 12px rgba(0, 191, 165, 0.2);
-}
-
 .sidebar-search-box .search-icon-svg {
     flex-shrink: 0;
 }
@@ -971,13 +931,6 @@ body {
     min-width: 0;
     padding: 0;
     opacity: 1;
-}
-
-.sidebar-search-wrapper .search-results-dropdown {
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
-    width: auto;
 }
 
 .filter-card {
@@ -1202,18 +1155,18 @@ body {
     cursor: pointer;
     transition: all 0.2s ease;
     box-sizing: border-box;
-  }
+}
 
-  .popup-details-btn:hover {
+.popup-details-btn:hover {
     filter: brightness(1.1);
-  }
+}
 
-  .popup-details-btn:focus-visible {
+.popup-details-btn:focus-visible {
     outline: 2px solid var(--cpqd-green-dark);
     outline-offset: 2px;
-  }
+}
 
-  .leaflet-popup-content a.popup-details-btn {
+.leaflet-popup-content a.popup-details-btn {
     display: block;
     text-align: center;
     text-decoration: none;
@@ -1232,7 +1185,6 @@ body {
     margin: 30px auto;
     padding: 0 20px;
 }
-
 
 /* Abas da página Serviços & Amenities */
 .tab-switcher {
@@ -1258,8 +1210,7 @@ body {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tab-btn:hover {
@@ -1962,60 +1913,6 @@ body {
     text-align: center;
 }
 
-/* Barra recolhida: sai totalmente da tela pela esquerda */
-.map-sidebar.collapsed {
-    transform: translateX(calc(-100% - var(--sidebar-left)));
-}
-
-/* Evita que o Tab foque em itens escondidos */
-.map-sidebar.collapsed > *:not(.sidebar-toggle) {
-    visibility: hidden;
-    transition: visibility 0s 0.3s;
-}
-
-/* Botão: fica ao lado da barra e continua visível quando ela fecha */
-.sidebar-toggle {
-    position: absolute;
-    top: 0;
-    right: -52px;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #ffffff;
-    border: none;
-    border-radius: 50%;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    cursor: pointer;
-}
-
-.sidebar-toggle:hover {
-    background-color: #E0F2F1;
-}
-
-.sidebar-toggle svg {
-    transition: transform 0.3s ease;
-}
-
-.map-sidebar.collapsed .sidebar-toggle svg {
-    transform: rotate(180deg);
-}
-
-/* Tablets e celulares */
-@media (max-width: 768px) {
-    .map-sidebar {
-        --sidebar-left: 12px;
-        top: 12px;
-        width: min(330px, calc(100vw - 76px));
-    }
-
-    .filter-card {
-        padding: 18px;
-        max-height: min(500px, calc(100vh - 140px));
-    }
-}
-
 /* ===================================================
    TELA INICIO
 =================================================== */
@@ -2169,7 +2066,6 @@ body {
         text-align: left;
         text-align-last: auto;
     }
-
 }
 
 /* Celular */
@@ -2203,13 +2099,11 @@ body {
     .home-purpose-text p {
         font-size: 16px;
     }
-
 }
 
 /* ===================================================
    WE MOVER — animação, acionador e modal
 =================================================== */
-
 .home-mascot-trigger {
     display: block;
     width: 100%;
@@ -2342,6 +2236,7 @@ body.wemover-modal-open {
         font-size: 21px;
     }
 }
+
 /* Gerenciamento de Eventos no painel. */
 .event-admin-intro {
     align-items: flex-start;
@@ -2694,7 +2589,6 @@ body.wemover-modal-open {
    REGRAS EXCLUSIVAS DE RESPONSIVIDADE PARA CELULAR (MOBILE)
 =================================================== */
 @media (max-width: 768px) {
-
     body, html {
         overflow-x: hidden !important;
         margin: 0 !important;
@@ -2706,24 +2600,8 @@ body.wemover-modal-open {
         grid-template-columns: 1fr !important;
         gap: 16px !important;
     }
+
     /* Abas adaptadas para dispositivos móveis */
-.tab-switcher {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 4px;
-    margin-bottom: 20px;
-}
-.tab-btn {
-    min-width: 0;
-    min-height: 48px;
-    padding: 8px 6px;
-    font-size: 12px;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-}
-
-
     .tab-switcher {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2771,123 +2649,175 @@ body.wemover-modal-open {
 
     /* Área do Mapa no Mobile */
     .map-section, #secao-mapa {
-        position: relative !important;
-        width: 100% !important;
-        height: calc(100vh - 210px) !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        overflow: hidden !important;
+        position: relative;
+        width: 100%;
+        height: calc(100vh - 210px);
+        min-height: 480px;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
     }
 
     #map {
-        width: 100% !important;
-        height: 100% !important;
-        position: absolute !important;
-        top: 0 !important;
-        left: 0 !important;
-        z-index: 1 !important;
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
     }
 
-    /* Filtros e Lupa Flutuantes */
+    /* Painel de Filtros e Busca (Responsivo) */
     .map-sidebar {
-        --sidebar-left: 10px;
-        position: absolute !important;
-        top: 10px !important;
-        left: 10px !important;
-        right: auto !important;
-        width: 190px !important;
-        max-width: 60vw !important;
-        height: auto !important;
-        max-height: none !important;
-        overflow: visible !important;
-        gap: 6px !important;
-        z-index: 500 !important;
-        background: rgba(255, 255, 255, 0.95) !important;
-        backdrop-filter: blur(8px) !important;
-        border-radius: 8px !important;
-        padding: 6px 8px !important;
-        border: 1px solid rgba(0, 0, 0, 0.1) !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15) !important;
+        --sidebar-left: 12px;
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: auto;
+        width: min(290px, calc(100vw - 76px));
+        max-width: none;
+        height: auto;
+        overflow: visible;
+        z-index: 600;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(8px);
+        border-radius: 14px;
+        padding: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
     }
 
     .map-sidebar-content {
-        max-height: calc(100vh - 250px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        max-height: calc(100vh - 270px);
         overflow-y: auto;
+        padding-right: 2px;
     }
 
-    .map-sidebar .filter-card {
-        max-height: none;
-        overflow: visible;
+    .sidebar-search-box {
+        height: 38px;
+        padding: 0 12px;
+    }
+
+    .sidebar-search-box #search-input {
+        font-size: 16px; /* Evita zoom automático no iPhone ao tocar para digitar */
     }
 
     .sidebar-search-wrapper .search-results-dropdown {
         position: static;
         width: 100%;
         margin-top: 6px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
 
     .filter-card {
-        padding: 0 !important;
-        background: transparent !important;
-        box-shadow: none !important;
-        max-height: 70px !important;
-        overflow-y: auto !important;
+        padding: 0;
+        background: transparent;
+        box-shadow: none;
+        max-height: none;
+        overflow: visible;
+        border-radius: 0;
     }
 
     .filter-card h2, .filter-card .subtitle {
-        display: none !important;
+        display: none;
+    }
+
+    .filter-group h3, .building-list-group h3 {
+        font-size: 11px;
+        margin-bottom: 8px;
     }
 
     .tag-container {
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 2px !important;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
     }
 
     .tag-btn {
-        padding: 2px 5px !important;
-        font-size: 8px !important;
-        border-radius: 6px !important;
+        padding: 6px 10px;
+        font-size: 12px;
+        border-radius: 16px;
     }
 
-    .sidebar-search-box {
-        height: 32px;
+    .building-list {
+        font-size: 13px;
     }
 
-    /* Legenda Fixa */
+    .building-list li {
+        padding: 8px;
+        gap: 8px;
+    }
+
+    /* Legenda Compacta e Completa (sem corte) */
     .map-legend {
-        position: absolute !important;
-        bottom: 12px !important;
-        left: 10px !important;
-        top: auto !important;
-        right: auto !important;
-        width: 160px !important;
-        max-width: 50vw !important;
-        max-height: 85px !important;
-        overflow-y: auto !important;
-        z-index: 500 !important;
-        background: rgba(255, 255, 255, 0.95) !important;
-        padding: 6px 8px !important;
-        border-radius: 8px !important;
+        position: absolute;
+        bottom: 12px;
+        left: 12px;
+        top: auto;
+        right: auto;
+        min-width: 0;
+        width: auto;
+        max-width: calc(100vw - 76px);
+        max-height: none;
+        overflow: visible;
+        z-index: 450;
+        background: rgba(255, 255, 255, 0.94);
+        padding: 10px 12px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
 
     .map-legend h3 {
-        font-size: 8px !important;
-        text-align: left !important;
+        font-size: 10px;
+        text-align: left;
+        margin-bottom: 6px;
+    }
+
+    .map-legend ul {
+        gap: 4px;
     }
 
     .map-legend li {
-        font-size: 8px !important;
+        font-size: 11px;
+        gap: 6px;
     }
 
-    /* Botão Resetar Visão */
+    .legend-color {
+        width: 11px;
+        height: 11px;
+    }
+
+    /* Botão Resetar Visão (área de toque confortável) */
     .reset-btn, #reset-map-btn {
-        position: absolute !important;
-        bottom: 12px !important;
-        right: 10px !important;
-        width: 34px !important;
-        height: 34px !important;
-        z-index: 501 !important;
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        width: 40px;
+        height: 40px;
+        z-index: 460;
+    }
+
+    /* Popups do Leaflet adaptados para telas pequenas */
+    .leaflet-popup-content {
+        width: min(275px, 78vw) !important;
+    }
+
+    .custom-popup-header {
+        padding: 12px 14px;
+    }
+
+    .custom-popup-header h2 {
+        font-size: 14px;
+    }
+
+    .custom-popup-body {
+        padding: 14px;
+        font-size: 13px;
+        gap: 10px;
     }
 
     /* Rodapé Mobile */
@@ -2901,43 +2831,11 @@ body.wemover-modal-open {
     .social-icons {
         justify-content: center !important;
     }
-    }
-    /* --- MENU HAMBÚRGUER (OCULTO NO DESKTOP) --- */
-    .menu-toggle {
-        display: none;
-        flex-direction: column;
-        justify-content: center;
-        gap: 5px;
-        width: 40px;
-        height: 40px;
-        padding: 8px;
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        z-index: 2002;
-    }
+}
 
-    .menu-toggle span {
-        display: block;
-        width: 24px;
-        height: 2.5px;
-        background-color: #111827;
-        border-radius: 2px;
-        transition: transform 0.25s ease, opacity 0.2s ease;
-    }
-
-    /* Animação do ícone virando "X" quando aberto */
-    .menu-toggle.open span:nth-child(1) {
-        transform: translateY(7.5px) rotate(45deg);
-    }
-    .menu-toggle.open span:nth-child(2) {
-        opacity: 0;
-    }
-    .menu-toggle.open span:nth-child(3) {
-        transform: translateY(-7.5px) rotate(-45deg);
-    }
-
-/* --- MENU HAMBÚRGUER (OCULTO NO DESKTOP) --- */
+/* ===================================================
+   MENU HAMBÚRGUER (OCULTO NO DESKTOP)
+=================================================== */
 .menu-toggle {
     display: none;
     flex-direction: column;
@@ -3063,35 +2961,38 @@ body.wemover-modal-open {
         margin-left: auto;
         z-index: 2002;
     }
-    }
-    /* --- CABEÇALHO DA TELA DE LOGIN (admin.html) --- */
-    .admin-back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        color: var(--cpqd-green-dark);
-        font-size: 13px;
-        font-weight: 600;
-        text-decoration: none;
-        white-space: nowrap;
-        z-index: 2002;
-    }
+}
 
-    .admin-back-link:hover {
-        color: var(--cpqd-green-hover);
-        text-decoration: underline;
-    }
+/* ===================================================
+   CABEÇALHO DA TELA DE LOGIN (admin.html)
+=================================================== */
+.admin-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--cpqd-green-dark);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    z-index: 2002;
+}
 
-    .admin-header-title {
-        color: var(--cpqd-green-dark);
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-        text-transform: uppercase;
-    }
+.admin-back-link:hover {
+    color: var(--cpqd-green-hover);
+    text-decoration: underline;
+}
 
-    @media (max-width: 768px) {
-        .main-header.admin-header .admin-header-title {
-            display: none; /* Evita encavalar no logo centralizado no celular */
-        }
+.admin-header-title {
+    color: var(--cpqd-green-dark);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+    .main-header.admin-header .admin-header-title {
+        display: none; /* Evita encavalar no logo centralizado no celular */
     }
+}
