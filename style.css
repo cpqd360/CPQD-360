@@ -212,6 +212,38 @@ body {
     padding: 0 10px;
 }
 
+.sidebar-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 30px;
+    padding: 0 14px;
+    height: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.sidebar-search-box:focus-within {
+    border-color: #00BFA5;
+    box-shadow: 0 4px 12px rgba(0, 191, 165, 0.2);
+}
+
+.search-icon-svg {
+    flex-shrink: 0;
+}
+
+#search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    color: #333;
+}
+
 .search-results-dropdown {
     position: absolute;
     top: 48px;
@@ -244,6 +276,49 @@ body {
 .search-results-dropdown li:hover {
     background-color: #E0F2F1;
     color: var(--cpqd-green-dark);
+}
+
+.sidebar-search-wrapper {
+    position: relative;
+}
+
+.sidebar-search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 1px solid #ccc;
+    border-radius: 30px;
+    padding: 0 14px;
+    height: 40px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.sidebar-search-box:focus-within {
+    border-color: #00BFA5;
+    box-shadow: 0 4px 12px rgba(0, 191, 165, 0.2);
+}
+
+.search-icon-svg {
+    flex-shrink: 0;
+}
+
+#sidebar-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 14px;
+    color: #333;
+}
+
+.sidebar-search-wrapper .search-results-dropdown {
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    width: auto;
 }
 
 /* ===================================================
@@ -1135,6 +1210,60 @@ body {
     text-align: center;
 }
 
+/* Barra recolhida: sai totalmente da tela pela esquerda */
+.map-sidebar.collapsed {
+    transform: translateX(calc(-100% - var(--sidebar-left)));
+}
+
+/* Evita que o Tab foque em itens escondidos */
+.map-sidebar.collapsed > *:not(.sidebar-toggle) {
+    visibility: hidden;
+    transition: visibility 0s 0.3s;
+}
+
+/* Botão: fica ao lado da barra e continua visível quando ela fecha */
+.sidebar-toggle {
+    position: absolute;
+    top: 0;
+    right: -52px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    cursor: pointer;
+}
+
+.sidebar-toggle:hover {
+    background-color: #E0F2F1;
+}
+
+.sidebar-toggle svg {
+    transition: transform 0.3s ease;
+}
+
+.map-sidebar.collapsed .sidebar-toggle svg {
+    transform: rotate(180deg);
+}
+
+/* Tablets e celulares */
+@media (max-width: 768px) {
+    .map-sidebar {
+        --sidebar-left: 12px;
+        top: 12px;
+        width: min(330px, calc(100vw - 76px));
+    }
+
+    .filter-card {
+        padding: 18px;
+        max-height: min(500px, calc(100vh - 140px));
+    }
+}
+
 /* ===================================================
    REGRAS EXCLUSIVAS DE RESPONSIVIDADE PARA CELULAR (MOBILE)
 =================================================== */
@@ -1314,6 +1443,8 @@ body {
         padding: 0 !important;
         background: transparent !important;
         box-shadow: none !important;
+        max-height: 70px !important;
+        overflow-y: auto !important;
     }
 
     .filter-card h2, .filter-card .subtitle {

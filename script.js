@@ -344,8 +344,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // --- 6. BARRA DE PESQUISA MINIMALISTA ---
-    const searchInput = document.getElementById('search-input');
-    const searchResultsList = document.getElementById('search-results-list');
+    const searchInput = document.getElementById('sidebar-search-input');
+    const searchResultsList = document.getElementById('sidebar-search-results');
 
     if (searchInput && searchResultsList) {
         searchInput.addEventListener('input', function() {
