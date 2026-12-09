@@ -6,20 +6,32 @@
     <meta name="description" content="Consulte os eventos e as datas institucionais do campus CPQD.">
     <title>CPQD 360 - Eventos</title>
     <link rel="stylesheet" href="style.css">
+    <script src="menu.js" defer></script>
 </head>
 <body>
-    <header class="main-header">
-        <div class="header-content">
-            <a href="index.html" class="logo-link"><img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd"></a>
-            <nav class="main-nav" aria-label="Navegação principal">
-                <a href="index.html" class="nav-item">INÍCIO</a>
-                <a href="mapa.html" class="nav-item">MAPA INTERATIVO</a>
-                <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
-                <a href="eventos.html" class="nav-item active" aria-current="page" aria-current="page">EVENTOS</a>
-                <a href="admin.html" class="nav-item">LOGIN</a>
-            </nav>
-        </div>
-    </header>
+<!-- CABEÇALHO PRINCIPAL -->
+<header class="main-header">
+    <div class="header-content">
+        <button type="button" class="menu-toggle" id="menu-toggle"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="index.html" class="logo-link">
+            <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
+        </a>
+
+        <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+            <a href="index.html" class="nav-item">INÍCIO</a>
+            <a href="mapa.html" class="nav-item">MAPA INTERATIVO</a>
+            <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
+            <a href="eventos.html" class="nav-item active">EVENTOS</a>
+            <a href="admin.html" class="nav-item">LOGIN</a>
+        </nav>
+    </div>
+</header>
 
     <main class="events-container">
         <header class="proto-header">

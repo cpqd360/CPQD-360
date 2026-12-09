@@ -7,25 +7,33 @@
 
     <!-- RT01: CSS Base Unificado (header, footer e variáveis) -->
     <link rel="stylesheet" href="style.css">
-    <!-- CSS exclusivo da tela de início -->
+    <script src="menu.js" defer></script>
 </head>
 <body>
 
-<!-- CABEÇALHO PRINCIPAL -->
-<header class="main-header">
-    <div class="header-content">
-        <a href="index.html" class="logo-link">
-            <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
-        </a>
-        <nav class="main-nav">
-            <a href="index.html" class="nav-item active">INÍCIO</a>
-            <a href="mapa.html" class="nav-item">MAPA INTERATIVO</a>
-            <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
-            <a href="eventos.html" class="nav-item">EVENTOS</a>
-            <a href="admin.html" class="nav-item">LOGIN</a>
-        </nav>
-    </div>
-</header>
+<!-- CABEÇALHO -->
+    <header class="main-header">
+        <div class="header-content">
+            <button type="button" class="menu-toggle" id="menu-toggle"
+                    aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <a href="index.html" class="logo-link">
+                <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
+            </a>
+
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="index.html" class="nav-item active">INÍCIO</a>
+                <a href="mapa.html" class="nav-item">MAPA INTERATIVO</a>
+                <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
+                <a href="eventos.html" class="nav-item">EVENTOS</a>
+                <a href="admin.html" class="nav-item">LOGIN</a>
+            </nav>
+        </div>
+    </header>
 
 <main class="home-main">
 
