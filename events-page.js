@@ -397,7 +397,9 @@ async function loadYear() {
     annualCalendar.replaceChildren();
     eventList.replaceChildren();
     appendText(eventList, "p", "events-empty", "Não foi possível carregar os eventos. Verifique a conexão e tente novamente.");
-    status.textContent = "Falha ao consultar o calendário. Tente novamente.";
+    status.textContent = !supabaseReady
+      ? "Calendário indisponível: a configuração compartilhada do Supabase não está carregada."
+      : "Falha ao consultar o calendário. Verifique a conexão e tente novamente.";
     status.className = "events-feedback is-error";
   } finally {
     if (requestId === loadRequestId) monthlyCalendar.removeAttribute("aria-busy");

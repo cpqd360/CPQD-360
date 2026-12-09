@@ -44,8 +44,8 @@ jobs:
           fs.cpSync('img', 'dist/img', { recursive: true });
           fs.cpSync('data', 'dist/data', { recursive: true });
           fs.copyFileSync('supabase/client.js', 'dist/supabase/client.js');
-          fs.writeFileSync('dist/supabase-config.js',
-            `globalThis.CPQD_SUPABASE_CONFIG = ${JSON.stringify({
+          fs.writeFileSync('dist/supabase-config.shared.js',
+            `globalThis.CPQD_SUPABASE_SHARED_CONFIG = ${JSON.stringify({
               url: process.env.CPQD_SUPABASE_URL,
               anonKey: process.env.CPQD_SUPABASE_ANON_KEY,
             })};\n`,

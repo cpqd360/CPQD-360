@@ -2,6 +2,20 @@
 
 Esta configuração inicia o backend Supabase da aplicação localmente. Ela não acessa projetos hospedados.
 
+## Live Server compartilhado (homologação)
+
+O site usa por padrão a configuração pública compartilhada em `supabase-config.shared.js`, que aponta para o projeto Supabase de homologação. A chave publishable/anon pode ser distribuída no Git e no navegador; nunca use `service_role` ou secret nesse arquivo.
+
+Para alternar apenas no seu navegador para o Supabase local, mantenha `supabase-config.js` na raiz com a configuração local (esse arquivo continua ignorado pelo Git) e execute no console do navegador em `localhost` ou `127.0.0.1`:
+
+    localStorage.setItem("CPQD_SUPABASE_MODE", "local")
+
+Para voltar à homologação compartilhada:
+
+    localStorage.removeItem("CPQD_SUPABASE_MODE")
+
+Sem configuração válida, o cliente não tenta conectar a localhost nem envia requisições com uma chave fictícia; a interface mostra um aviso e os recursos que dependem do Supabase ficam desativados.
+
 ## Modelo definitivo inicial
 
 A migration 20261202000100_cpqd_core.sql cria:

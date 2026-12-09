@@ -173,11 +173,11 @@
         <p>Bússola da Jornada - CPQD 360 © All Rights Reserved</p>
     </footer>
 
-<script src="supabase-config.js"></script>
+<script src="supabase-config.shared.js"></script>
 <script type="module">
     import { supabase, supabaseReady, toAppProfile } from "./supabase/client.js";
 
-    const auth = supabase.auth;
+    const auth = supabase?.auth;
 
     const validScopes = {
         admin_geral: ['global'],
@@ -222,10 +222,10 @@
             sessionStorage.setItem('userLogado', sessionData.user.email);
             window.location.href = 'painel-admin.html';
         } catch (error) {
-            await auth.signOut();
+            if (auth) await auth.signOut();
             console.error("Erro na autenticação:", error);
             errorMsg.innerText = error.message === 'supabase_not_configured'
-                ? 'A configuração do Supabase local não foi preparada.'
+                ? 'A configuração compartilhada do Supabase não está disponível.'
                 : error.code === 'permission-denied'
                 ? 'Não foi possível validar seu perfil de acesso.'
                 : 'E-mail ou senha incorretos ou usuário não cadastrado.';

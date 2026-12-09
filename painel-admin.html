@@ -789,12 +789,12 @@
         <p>Bússola da Jornada - CPQD 360 © All Rights Reserved</p>
     </footer>
 
-<script src="supabase-config.js"></script>
+<script src="supabase-config.shared.js"></script>
 <script type="module">
     import { supabase, supabaseReady, toAppProfile, invokeAdminFunction } from "./supabase/client.js";
     import { initializeEventsAdmin } from "./events-admin.js";
 
-    const auth = supabase.auth;
+    const auth = supabase?.auth;
     let currentAuthUser = null;
     const createAdminUser = async payload => ({ data: await invokeAdminFunction('create-admin-user', payload) });
     const updateAdminUser = async payload => invokeAdminFunction('update-admin-user', payload);
@@ -1375,7 +1375,7 @@
     document.getElementById('cancel-user-edit').addEventListener('click', cancelUserEdit);
 
     // Validação da sessão Supabase e do perfil ativo
-    auth.onAuthStateChange((_event, session) => {
+    auth?.onAuthStateChange((_event, session) => {
         const user = session?.user;
         currentAuthUser = user || null;
         window.setTimeout(async () => {
@@ -1840,6 +1840,10 @@ Guarnição: penne ao pomodoro ou purê de batata.
     // Logout
     window.handleLogout = function() {
         stopProfileSubscription();
+        if (!auth) {
+            window.location.href = 'admin.html';
+            return;
+        }
         auth.signOut().then(() => {
             window.location.href = 'admin.html';
         });
