@@ -245,7 +245,7 @@
         try {
             if (!supabaseReady) throw new Error('supabase_not_configured');
             const { error } = await auth.resetPasswordForEmail(emailInput.value.trim(), {
-                redirectTo: `${window.location.origin}/set-password.html`
+                redirectTo: new URL('set-password.html', window.location.href).toString()
             });
             if (error) throw error;
         } catch (error) {
