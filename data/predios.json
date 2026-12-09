@@ -1,0 +1,168 @@
+[
+  {
+    "id": "02",
+    "numero": "02",
+    "nome": "Administração",
+    "setor": "Admin",
+    "descricao": "Prédio administrativo central do CPQD, que reúne áreas de apoio, a presidência e o jurídico.",
+    "secoes": [
+      {
+        "titulo": "1º andar",
+        "itens": ["RH", "Facilities", "Segurança do Trabalho"]
+      },
+      {
+        "titulo": "2º andar",
+        "texto": "Destinado à presidência e ao jurídico do CPQD."
+      }
+    ]
+  },
+  {
+    "id": "04",
+    "numero": "04",
+    "nome": "Financeiro e Corporativo",
+    "setor": "Financeiro",
+    "descricao": "Prédio dos setores financeiro, comercial e corporativo do CPQD.",
+    "secoes": [
+      {
+        "titulo": "Financeiro",
+        "texto": "Responsável pelo setor financeiro e comercial."
+      },
+      {
+        "titulo": "Corporativo",
+        "texto": "Responsável por atividades do setor corporativo (DPS, DTIN, DGTIC)."
+      }
+    ]
+  },
+  {
+    "id": "05",
+    "numero": "05",
+    "nome": "Auditório",
+    "setor": "Auditório",
+    "descricao": "Espaços do CPQD para eventos, palestras, aulas e apresentações.",
+    "secoes": [
+      {
+        "titulo": "Auditório",
+        "texto": "Sala ampla voltada a eventos corporativos, conferências e cerimônias."
+      },
+      {
+        "titulo": "Anfiteatro",
+        "texto": "Espaço semicircular em desnível para aulas, palestras e apresentações."
+      }
+    ]
+  },
+  {
+    "id": "07",
+    "numero": "07",
+    "nome": "Laboratórios LAMESE e LASE",
+    "setor": "Laboratórios",
+    "temPin": false,
+    "descricao": "Prédio dos laboratórios de energia do CPQD: o LAMESE, de mobilidade elétrica e sistemas de energia, e o LASE, de ensaios de baterias, inversores e controladores fotovoltaicos.",
+    "secoes": [
+      {
+        "titulo": "LAMESE",
+        "subtitulo": "Laboratório de Mobilidade Elétrica e Sistema de Energia",
+        "itens": [
+          "Ensaio de ciclagem de células de lítio",
+          "Ensaio de impedância",
+          "Ensaio de flutuação de células alcalinas e de chumbo-ácido",
+          "Ensaios de segurança (em sala externa ao prédio 7): avalanche térmica, curto-circuito, sobrecarga, descarga forçada, perfuração, esmagamento e resistência a altas temperaturas",
+          "Desenvolvimento de BMS para células de lítio",
+          "Desenvolvimento de controladores para células alcalinas e de chumbo-ácido",
+          "Eletroposto: medidas e desenvolvimento V2G",
+          "Desenvolvimento de baterias (EMBRAER, SENAI, etc.)",
+          "Desenvolvimento de firmware e software para BMS e outros",
+          "Desenvolvimento da mecânica das baterias (EMBRAER, SENAI, etc.)",
+          "Desenvolvimento de jigas de teste para as células de lítio (estufas, banheiras, suporte das células cilíndricas, etc.)",
+          "Projeto second life para baterias de lítio, junto com painéis solares"
+        ],
+        "nota": "Todos os desenvolvimentos são baseados em normas ABNT, IEC e outras."
+      },
+      {
+        "titulo": "LASE",
+        "subtitulo": "Laboratório de Sistema de Energia",
+        "texto": "Realiza ensaios de baterias, inversores e controladores fotovoltaicos, todos voltados para a Anatel e o Inmetro, além de alguns ensaios de desenvolvimento e voluntários. Entre as baterias ensaiadas estão:",
+        "itens": [
+          "Baterias de lítio portáteis (usadas em celulares e máquinas POS)",
+          "Power banks",
+          "Carregadores de celular",
+          "Baterias industriais de chumbo-ácido e de lítio"
+        ],
+        "nota": "Nos ensaios são usadas fontes regenerativas para carga e descarga das baterias. Para a ciclagem, são usadas estufas (baterias de lítio) e banho com água desmineralizada (baterias de chumbo-ácido)."
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "numero": "12",
+    "nome": "Laboratório CFOA",
+    "setor": "Laboratórios",
+    "descricao": "Laboratório de cabos de fibras ópticas e acessórios, onde são feitos ensaios para certificar a rede óptica e seus componentes passivos, segundo requisitos do Inmetro e da Anatel.",
+    "secoes": [
+      {
+        "titulo": "O que é ensaiado",
+        "itens": [
+          "Cabos de fibra óptica",
+          "Caixas de emenda óptica",
+          "Conjuntos de emenda óptica",
+          "Conectores ópticos",
+          "Splitters ópticos"
+        ]
+      },
+      {
+        "titulo": "Tipos de ensaio",
+        "itens": [
+          "Mecânicos",
+          "Ópticos",
+          "Climáticos (simulação de clima para fibras ópticas)",
+          "De materiais"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "numero": "13",
+    "nome": "Laboratório de Calibração",
+    "setor": "Laboratórios",
+    "descricao": "Laboratório de calibração, verificação e ajuste de instrumentos de medição eletrônicos e ópticos. O trabalho é feito em bancadas, em salas climatizadas (temperatura e umidade controladas): os equipamentos são ligados a padrões de referência de alta precisão, sinais elétricos, luminosos ou de radiofrequência são gerados e medidos, e os certificados são emitidos por computador.",
+    "secoes": [
+      {
+        "titulo": "Eletricidade (CC/CA)",
+        "texto": "Calibração de multímetros, osciloscópios, fontes, alicates amperímetros, megôhmetros e analisadores de energia. Envolve geração e medição de tensão (podendo atingir níveis de alta tensão, como 1.000 V ou mais, dependendo do escopo) e correntes elevadas."
+      },
+      {
+        "titulo": "Óptica",
+        "texto": "Calibração de medidores de potência óptica (fibra óptica), fontes de laser/LED, OTDRs, luxímetros e espectrofotômetros. Envolve o manuseio de fontes luminosas intensas, feixes de laser (visíveis ou invisíveis/infravermelho) e conectores de fibra óptica."
+      },
+      {
+        "titulo": "Radiofrequência (RF)",
+        "texto": "Calibração de geradores de sinal, analisadores de espectro, medidores de potência RF e atenuadores. O trabalho é feito predominantemente em circuito fechado (via cabos coaxiais e conectores), com baixas potências, embora possa envolver amplificadores de maior potência, dependendo do escopo."
+      },
+      {
+        "titulo": "Tempo e Frequência",
+        "texto": "Calibração de frequencímetros, cronômetros, tacômetros (ópticos ou mecânicos) e padrões de frequência (como osciladores de rubídio ou GPSDO). Atividade de baixo risco físico, focada em conexão de sinais de referência e leitura em bancada."
+      },
+      {
+        "titulo": "GTEM",
+        "texto": "Calibração de medidores de radiação não ionizante e eletromagnética."
+      }
+    ]
+  },
+  {
+    "id": "L04",
+    "numero": "L-04",
+    "nome": "Laboratório SARS",
+    "setor": "Laboratórios",
+    "descricao": "Laboratório de ensaios técnicos e controle de qualidade de materiais.",
+    "secoes": [
+      {
+        "titulo": "Laboratório de ensaios",
+        "texto": "Realização de testes técnicos e controle de qualidade de materiais."
+      },
+      {
+        "titulo": "Certificação SARS",
+        "texto": "Validação e conformidade com os padrões regulatórios SARS."
+      }
+    ]
+  }
+]
