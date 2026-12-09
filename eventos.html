@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Consulte os eventos e as datas institucionais do campus CPQD.">
     <title>CPQD 360 - Eventos</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -14,24 +15,83 @@
                 <a href="index.html" class="nav-item">INÍCIO</a>
                 <a href="mapa.html" class="nav-item">MAPA INTERATIVO</a>
                 <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
-                <a href="eventos.html" class="nav-item active">EVENTOS</a>
+                <a href="eventos.html" class="nav-item active" aria-current="page" aria-current="page">EVENTOS</a>
                 <a href="admin.html" class="nav-item">LOGIN</a>
             </nav>
         </div>
     </header>
+
     <main class="events-container">
-        <div class="proto-header">
+        <header class="proto-header">
             <h1>Eventos</h1>
-            <p class="subtitle">Acompanhe a programação do campus.</p>
-        </div>
+            <p class="subtitle">Acompanhe a programação e as datas institucionais do campus.</p>
+        </header>
+
+        <p id="events-public-status" class="events-feedback" role="status" aria-live="polite">Carregando calendário...</p>
+
         <section class="events-calendar" aria-labelledby="calendar-title">
             <div class="events-heading">
-                <h2 id="calendar-title">Calendário anual</h2>
-                <p>A programação será publicada aqui quando houver eventos cadastrados.</p>
+                <div>
+                    <h2 id="calendar-title">Programação do campus</h2>
+                    <p>Escolha uma data para consultar seus eventos e detalhes.</p>
+                </div>
+                <div class="calendar-display-controls">
+                    <div class="calendar-month-controls" role="group" aria-label="Navegação de mês">
+                        <button type="button" id="calendar-previous-month" class="calendar-nav-button" aria-label="Mês anterior">‹</button>
+                        <button type="button" id="calendar-today" class="calendar-today-button">Hoje</button>
+                        <strong id="calendar-period" aria-live="polite"></strong>
+                        <button type="button" id="calendar-next-month" class="calendar-nav-button" aria-label="Próximo mês">›</button>
+                    </div>
+                    <div class="calendar-year-controls" role="group" aria-label="Navegação de ano">
+                        <button type="button" id="calendar-previous-year" class="calendar-nav-button" aria-label="Ano anterior">‹</button>
+                        <strong id="calendar-year" aria-live="polite"></strong>
+                        <button type="button" id="calendar-next-year" class="calendar-nav-button" aria-label="Próximo ano">›</button>
+                    </div>
+                    <div class="calendar-view-toggle" role="group" aria-label="Visualização do calendário">
+                        <button type="button" id="calendar-view-month" aria-pressed="true">Mensal</button>
+                        <button type="button" id="calendar-view-year" aria-pressed="false">Anual</button>
+                    </div>
+                </div>
             </div>
-            <div class="calendar-placeholder" role="status"><p>Nenhum evento disponível no momento.</p></div>
+            <ul class="calendar-legend" aria-label="Legenda de cores">
+                <li><span class="legend-swatch event-color"></span>Eventos</li>
+                <li><span class="legend-swatch holiday-color"></span>Feriados e datas institucionais</li>
+                <li><span class="legend-swatch bridge-color"></span>Emendas e pontes</li>
+                <li><span class="legend-swatch today-color"></span>Hoje</li>
+            </ul>
+            <div id="monthly-calendar-scroll" class="monthly-calendar-scroll">
+                <div id="monthly-calendar" class="monthly-calendar" role="grid" aria-label="Calendário mensal"></div>
+            </div>
+            <div id="annual-calendar" class="annual-calendar" aria-label="Calendário anual" hidden></div>
+        </section>
+
+        <section class="event-month-section" aria-labelledby="event-month-title">
+            <div class="event-month-heading">
+                <div>
+                    <h2 id="event-month-title">Eventos do dia</h2>
+                    <p id="event-month-note">Eventos do dia selecionado.</p>
+                </div>
+                <label class="event-type-filter" for="event-type-filter">Categoria
+                    <select id="event-type-filter">
+                        <option value="all">Todas</option>
+                        <option value="event">Eventos</option>
+                        <option value="institutional_date">Feriados e datas institucionais</option>
+                        <option value="bridge">Emendas e pontes</option>
+                    </select>
+                </label>
+            </div>
+            <div id="public-event-list" class="public-event-list" aria-live="polite"></div>
         </section>
     </main>
+
+    <dialog id="event-details-dialog" class="event-details-dialog" aria-labelledby="event-details-title">
+        <div class="event-details-header">
+            <h2 id="event-details-title">Detalhes do evento</h2>
+            <button type="button" id="event-details-close" class="event-details-close" aria-label="Fechar detalhes">×</button>
+        </div>
+        <div id="event-details-content" class="event-details-content"></div>
+    </dialog>
+
     <footer class="main-footer">
         <div class="footer-top-bar">
         </div>
@@ -47,5 +107,8 @@
             <p>Bússola da Jornada - CPQD 360 © 2026 All Rights Reserved</p>
         </div>
     </footer>
+
+    <script src="supabase-config.js"></script>
+    <script type="module" src="events-page.js"></script>
 </body>
 </html>

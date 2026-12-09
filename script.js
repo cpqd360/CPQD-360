@@ -31,19 +31,6 @@ document.addEventListener('DOMContentLoaded', function() {
     map.setMaxBounds(maxBounds);
     map.fitBounds(bounds);
 
-    // --- FERRAMENTA DE CALIBRAÇÃO (MOSTRAR COORDENADAS) ---
-    map.on('click', function(e) {
-        const y = Math.round(e.latlng.lat);
-        const x = Math.round(e.latlng.lng);
-        
-        L.popup()
-            .setLatLng(e.latlng)
-            .setContent(`<b>Coordenadas:</b><br>[${y}, ${x}]`)
-            .openOn(map);
-            
-        console.log(`Coordenadas clicadas: [${y}, ${x}]`);
-    });
-
     // --- 2. BASE DE DADOS DOS PRÉDIOS ---
     const prediosData = [
         {
@@ -63,7 +50,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p><strong>1º Andar</strong><br>Prédio administrativo central do CPQD (RH, Facilites, Segurança do Trabalho).</p>
                     <hr>
                     <p><strong>2ª andar</strong><br>Destinado a presidência e jurídico do CPQD.</p>
-                    <button class="popup-details-btn"><a class="popup-details-btn" href="predio.html?id=02">Ver Detalhes Completos</a></button>
+                    <a class="popup-details-btn" href="predio.html?id=02">Ver Detalhes Completos</a>
                 </div>
             `
         },
@@ -77,14 +64,14 @@ document.addEventListener('DOMContentLoaded', function() {
             pinSize: [17, 17],
             predioUrl: './img/Prédio 4.svg',
             predioHoverUrl: './img/Prédio 04 hover.svg',
-            predioBounds: [[[244, 862]], [109, 913]],
+            predioBounds: [[244, 862], [109, 913]],
             popup: `
                 <div class="custom-popup-header"><h2>Prédio 04 - Corporativo e Financeiro</h2></div>
                 <div class="custom-popup-body">
                     <p><strong>Financeiro</strong><br>Prédio responsável pelo setor financeiro e comercial.</p>
                     <hr>
                     <p><strong>Corporativo</strong><br>Responsável por atividades do setor corporativo (DPS, DTIN, DGTIC).</p>
-                    <button class="popup-details-btn"><a class="popup-details-btn" href="predio.html?id=04">Ver Detalhes Completos</a></button>
+                    <a class="popup-details-btn" href="predio.html?id=04">Ver Detalhes Completos</a>
                 </div>
             `
         },
@@ -105,7 +92,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p><strong>Auditório</strong><br>Sala ampla voltada a eventos corporativos, conferências e cerimônias.</p>
                     <hr>
                     <p><strong>Anfiteatro</strong><br>Espaço semicircular em desnível para aulas, palestras e apresentações.</p>
-                    <button class="popup-details-btn"><a class="popup-details-btn" href="predio.html?id=05">Ver Detalhes Completos</a></button>
+                    <a class="popup-details-btn" href="predio.html?id=05">Ver Detalhes Completos</a>
                 </div>
             `
         },
@@ -126,7 +113,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p><strong>LABORATÓRIO L-12 CFOA</strong><br>Realizam teste para homologação de cabos e fibras.</p>
                     <hr>
                     <p><strong>LABORATÓRIOS ENSAIOS CLIMÁTICOS</strong><br>Simulação de clima para fibras ópticas.</p>
-                    <button class="popup-details-btn"><a class="popup-details-btn" href="predio.html?id=12">Ver Detalhes Completos</a></button>
+                    <a class="popup-details-btn" href="predio.html?id=12">Ver Detalhes Completos</a>
                 </div>
             `
         },
@@ -147,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p><strong>LABORATÓRIO DE ENSAIOS</strong><br>Realização de testes técnicos e controle de qualidade de materiais.</p>
                     <hr>
                     <p><strong>CERTIFICAÇÃO SARS</strong><br>Validação e conformidade com os padrões regulatórios SARS.</p>
-                    <button class="popup-details-btn"><a class="popup-details-btn" href="predio.html?id=L04">Ver Detalhes Completos</a></button>
+                    <a class="popup-details-btn" href="predio.html?id=L04">Ver Detalhes Completos</a>
                 </div>
             `
         },
@@ -168,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <p><strong>L-13 - LABORATÓRIOS DE CALIBRAÇÃO</strong><br>Serviços de medição e calibração de precisão.</p>
                     <hr>
                     <p><strong>GTEM</strong><br>Calibração mediadores de radiação não ionizantes e eletromagnético.</p>
-                    <button class="popup-details-btn"><a class="popup-details-btn" href="predio.html?id=13">Ver Detalhes Completos</a></button>
+                    <a class="popup-details-btn" href="predio.html?id=13">Ver Detalhes Completos</a>
                 </div>
             `
         },
@@ -355,7 +342,8 @@ document.addEventListener('DOMContentLoaded', function() {
             id: 'ambulatorio',
             nome: 'Ambulatório',
             pos: [731, 1103],
-            pinUrl: './img/Pin ambulatório.svg',
+            pinUrl: './img/Pin ambulatório hover.svg',
+            pinHoverUrl: './img/Pin ambulatório hover.svg',
             predioUrl: './img/Ambulatório.svg',
             predioBounds: [[858, 1082], [728, 1106]]
         },

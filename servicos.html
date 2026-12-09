@@ -71,7 +71,7 @@
                         <a href="#" id="btn-cardapio-lecafe" data-restaurant="lecafe" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=lecafe#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=lecafe#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://wa.me/5519995571905" target="_blank" class="btn-link-action btn-location-sec">
@@ -99,7 +99,7 @@
                         <a href="#" id="btn-cardapio-thiane" data-restaurant="thiane" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=thiane#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=thiane#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://wa.me/5511942195851" target="_blank" class="btn-link-action btn-location-sec">
@@ -127,7 +127,7 @@
                         <a href="#" id="btn-cardapio-villani" data-restaurant="villani" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=villani#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=villani#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://wa.me/5519989234521" target="_blank" class="btn-link-action btn-location-sec">
@@ -155,7 +155,7 @@
                         <a href="#" id="btn-cardapio-laranjalima" data-restaurant="laranjalima" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=laranjalima#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=laranjalima#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://chat.whatsapp.com/LUUc2PL1gxI8i9LVntNWTe?s=sh&p=a&ilr=4" target="_blank" class="btn-link-action btn-location-sec">
@@ -439,40 +439,43 @@
         });
     </script>
 
-    <!-- Leitura em Tempo Real do Firebase -->
+    <script src="supabase-config.js"></script>
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { supabase, supabaseReady } from "./supabase/client.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCMIs6nsvccmGdhzsad8d_CjAQLCUgV8gg",
-            authDomain: "cpqd-360.firebaseapp.com",
-            projectId: "cpqd-360",
-            storageBucket: "cpqd-360.firebasestorage.app",
-            messagingSenderId: "756307346468",
-            appId: "1:756307346468:web:7a2f987064bdf4d7a804b1",
-            measurementId: "G-KPV28EBFJB"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        onSnapshot(collection(db, "cardapios"), (snapshot) => {
-            snapshot.forEach((docSnap) => {
-                const restauranteId = docSnap.id;
-                const dados = docSnap.data();
-
-                if (dados && dados.link) {
-                    const btnCardapio = document.querySelector(`[data-restaurant="${restauranteId}"]`) ||
-                                        document.getElementById(`btn-cardapio-${restauranteId}`);
-
-                    if (btnCardapio) {
-                        btnCardapio.href = dados.link;
-                        btnCardapio.target = "_blank";
-                    }
+        const restaurants = ["leCafe", "thiane", "laranjaLima", "villani"];
+        function updateButton(menu) {
+            const restaurantId = ({ leCafe: "lecafe", thiane: "thiane", laranjaLima: "laranjalima", villani: "villani" })[menu.scope_key];
+                const button = document.querySelector(`[data-restaurant="${restaurantId}"]`) ||
+                    document.getElementById(`btn-cardapio-${restaurantId}`);
+                if (!button) return;
+                const isText = menu?.format === "text" && Array.isArray(menu.content?.blocks);
+                const isPdf = menu?.format === "pdf" && typeof menu.storage_path === "string";
+                if (isText || isPdf) {
+                    button.href = "cardapios.html";
+                    button.target = "_blank";
+                    button.rel = "noopener noreferrer";
+                } else {
+                    button.href = "#";
+                    button.removeAttribute("target");
                 }
+        }
+        async function refreshMenuLinks() {
+            if (!supabaseReady) return;
+            const { data, error } = await supabase.from("cardapios").select("scope_key,format,content,storage_path,published").eq("published", true);
+            if (error) { console.error("Falha ao consultar cardápios publicados."); return; }
+            restaurants.forEach(scope => {
+                const menu = data.find(item => item.scope_key === scope);
+                const restaurantId = ({ leCafe: "lecafe", thiane: "thiane", laranjaLima: "laranjalima", villani: "villani" })[scope];
+                const button = document.querySelector(`[data-restaurant="${restaurantId}"]`) || document.getElementById(`btn-cardapio-${restaurantId}`);
+                if (!menu) { if (button) { button.href = "#"; button.removeAttribute("target"); } return; }
+                updateButton(menu);
             });
-        });
+        }
+        await refreshMenuLinks();
+        supabase.channel("public-cardapios-links")
+            .on("postgres_changes", { event: "*", schema: "public", table: "cardapios" }, refreshMenuLinks)
+            .subscribe();
     </script>
 </body>
 </html>

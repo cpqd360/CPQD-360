@@ -1,0 +1,3 @@
+# Test exports and generated SQL contain Firebase password hashes and hash keys.
+/private/*
+!/private/.gitkeep
