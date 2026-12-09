@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="style.css">
     <!-- RT02: Leaflet.js CSS (Biblioteca de Mapas) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="mobile-experience.css">
 </head>
 <body>
 
@@ -66,7 +67,7 @@
             </div>
 
             <div class="filter-card">
-                <div class="filter-group">
+                <div class="filter-group sector-filter-group">
                     <h3>FILTRAR POR SETOR</h3>
                     <div class="tag-container">
                         <button class="tag-btn active">Todos</button>
@@ -74,6 +75,14 @@
                         <button class="tag-btn">Financeiro</button>
                         <button class="tag-btn">Auditório</button>
                         <button class="tag-btn">Laboratórios</button>
+                        <button class="tag-btn">Ambulatório</button>
+                    </div>
+                </div>
+
+                <div class="filter-group location-filter-group">
+                    <h3>FILTRAR POR LOCALIZAÇÃO</h3>
+                    <div class="tag-container">
+                        <button type="button" class="location-tag-btn active" id="parking-filter" aria-pressed="true">Estacionamento</button>
                     </div>
                 </div>
 
@@ -86,6 +95,7 @@
                         <li class="active"><span class="status-dot p-lab"></span> 12 - Laboratório CFOA</li>
                         <li><span class="status-dot p-lab"></span> L-04 - Laboratório SARS</li>
                         <li><span class="status-dot p-generic"></span> 13 - Laboratório de Calibração</li>
+                        <li data-location-id="ambulatorio"><span class="status-dot p-ambul"></span> A - Ambulatório</li>
                     </ul>
                 </div>
             </div>
@@ -111,11 +121,21 @@
         <ul>
             <li><span class="legend-color color-pd"></span> Prédios P&D</li>
             <li><span class="legend-color color-lab"></span> Laboratórios</li>
+            <li><span class="legend-color color-ambul"></span> Ambulatório (A)</li>
             <li><span class="legend-color color-anti"></span> Anfiteatro</li>
+            <li><span class="legend-color color-parking"></span> Estacionamento</li>
             <li><span class="legend-color color-verde"></span> Áreas Verdes</li>
             <li><span class="legend-color color-acesso"></span> Acessos</li>
         </ul>
     </div>
+
+    <section id="mobile-map-sheet" class="mobile-map-sheet" aria-label="Detalhes do local selecionado" hidden>
+        <div class="mobile-map-sheet-head">
+            <button type="button" class="mobile-map-sheet-toggle" aria-label="Expandir detalhes">⌃</button>
+            <button type="button" class="mobile-map-sheet-close" aria-label="Fechar detalhes">×</button>
+        </div>
+        <div class="mobile-map-sheet-content"></div>
+    </section>
 </main>
 
 <!-- RODAPÉ -->
@@ -137,5 +157,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="script.js"></script>
+    <script src="mobile-experience.js" defer></script>
 </body>
 </html>

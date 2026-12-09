@@ -1033,7 +1033,22 @@ body {
     transition: background 0.2s;
 }
 
+.location-tag-btn {
+    background-color: #EEEEEE;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
 .tag-btn.active {
+    background-color: var(--color-teal);
+    color: var(--white);
+}
+
+.location-tag-btn.active {
     background-color: var(--color-teal);
     color: var(--white);
 }
@@ -1069,6 +1084,12 @@ body {
 .status-dot.p-pd { background-color: var(--color-teal); }
 .status-dot.p-lab { background-color: var(--color-orange); }
 .status-dot.p-generic { background-color: #999999; }
+.status-dot.p-ambul { background-color: #AD4AED; }
+
+/* Leaflet image overlays are limited to each mapped building's own bounds. */
+.leaflet-image-layer.leaflet-interactive {
+    cursor: pointer;
+}
 
 /* LEGENDA E RESET DO MAPA */
 .map-legend {
@@ -1117,6 +1138,8 @@ body {
 
 .legend-color.color-pd { background-color: var(--color-teal); }
 .legend-color.color-lab { background-color: var(--color-orange); }
+.legend-color.color-ambul { background-color: #AD4AED; }
+.legend-color.color-parking { background-color: rgba(241, 151, 141, 0.52); border: 1px solid #F1978D; box-sizing: border-box; }
 .legend-color.color-anti { background-color: var(--color-yellow); }
 .legend-color.color-verde { background-color: transparent; border: 1.5px solid #42A017; }
 .legend-color.color-acesso { background-color: #E0E0E0; border: 1px solid #CCCCCC; }
@@ -2883,7 +2906,7 @@ body.wemover-modal-open {
         gap: 2px !important;
     }
 
-    .tag-btn {
+    .tag-btn, .location-tag-btn {
         padding: 2px 5px !important;
         font-size: 8px !important;
         border-radius: 6px !important;

@@ -16,6 +16,16 @@ document.addEventListener('DOMContentLoaded', function() {
         zoomControl: false,
         attributionControl: false
     });
+    let activeMapPopup = null;
+    map.on('popupopen', function(event) {
+        activeMapPopup = event.popup;
+        const popupContent = event.popup.getContent();
+        if (typeof popupContent === 'string') {
+            document.dispatchEvent(new CustomEvent('cpqd-map-popup', { detail: popupContent }));
+        }
+    });
+    map.on('popupclose', function(event) { if (activeMapPopup === event.popup) activeMapPopup = null; });
+    document.addEventListener('cpqd-mobile-map-close', function() { activeMapPopup?.remove(); });
 
     const bounds = [[0, 0], [imageH, imageW]];
 
@@ -341,11 +351,18 @@ document.addEventListener('DOMContentLoaded', function() {
         {
             id: 'ambulatorio',
             nome: 'Ambulatório',
+            numero: 'A',
+            setor: 'Ambulatório',
             pos: [731, 1103],
             pinUrl: './img/Pin ambulatório hover.svg',
             pinHoverUrl: './img/Pin ambulatório hover.svg',
             predioUrl: './img/Ambulatório.svg',
-            predioBounds: [[858, 1082], [728, 1106]]
+            predioHoverUrl: './img/Ambulatório hover.svg',
+            predioBounds: [[858, 1082], [728, 1106]],
+            popup: `
+                <div class="custom-popup-header"><h2>Ambulatório (A)</h2></div>
+                <div class="custom-popup-body"><p>Não há outras informações cadastradas para este local.</p></div>
+            `
         },
         {
             id: 'complexo-5',
@@ -581,6 +598,11 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     ];
 
+    // Classification stays separate from building sectors so parking can be filtered on its own.
+    prediosData.forEach(p => {
+        p.tipo = p.id.startsWith('estacionamento-') ? 'estacionamento' : 'predio';
+    });
+
     // --- 3. CRIAÇÃO DOS MARCADORES ---
     const markersGroup = {};
     const sectorLayers = [];
@@ -588,12 +610,17 @@ document.addEventListener('DOMContentLoaded', function() {
     prediosData.forEach(p => {
         let predioNormal = null;
         let predioHover = null;
+        let iconNormal = null;
+        let iconHover = null;
+        const popupHtml = p.popup || `
+            <div class="custom-popup-header"><h2>${p.numero ? `Prédio ${p.numero} - ` : ''}${p.nome}</h2></div>
+        `;
 
         // 1. CARREGA AS IMAGENS DO PRÉDIO
         if (p.predioUrl && p.predioBounds) {
             predioNormal = L.imageOverlay(p.predioUrl, p.predioBounds, {
                 opacity: 1, 
-                interactive: false ,
+                interactive: p.tipo === 'predio',
                 zIndex: 10
             }).addTo(map);
 
@@ -608,6 +635,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const sectorLayer = {
             setor: p.setor,
+            tipo: p.tipo,
             marker: null,
             normalOverlay: predioNormal,
             hoverOverlay: predioHover,
@@ -619,43 +647,59 @@ document.addEventListener('DOMContentLoaded', function() {
         if (p.pos) {
             const size = p.pinSize || [40, 40];
             const anchor = p.pinSize ? [size[0] / 2, size[1] / 2] : [20, 25];
-            const iconNormal = L.icon({ iconUrl: p.pinUrl, iconSize: size, iconAnchor: anchor, popupAnchor: [0, -size[1]] });
-            const iconHover = p.pinHoverUrl ? L.icon({ iconUrl: p.pinHoverUrl, iconSize: size, iconAnchor: anchor, popupAnchor: [0, -size[1]] }) : iconNormal;
+            iconNormal = L.icon({ iconUrl: p.pinUrl, iconSize: size, iconAnchor: anchor, popupAnchor: [0, -size[1]] });
+            iconHover = p.pinHoverUrl ? L.icon({ iconUrl: p.pinHoverUrl, iconSize: size, iconAnchor: anchor, popupAnchor: [0, -size[1]] }) : iconNormal;
 
             const marker = L.marker(p.pos, { icon: iconNormal }).addTo(map);
-            if (p.popup) marker.bindPopup(p.popup, { maxWidth: 320 });
+            if (p.tipo === 'predio') marker.bindPopup(popupHtml, { maxWidth: 320 });
             
             marker.on('mouseover', function() {
                 this.setIcon(iconHover);
-                if (predioNormal && p.predioHoverUrl) predioNormal.setOpacity(0); 
+                // Keep the interactive geometry visible beneath the non-interactive hover artwork.
                 if (predioHover) predioHover.setOpacity(1);   
             });
             
             marker.on('mouseout', function() {
                 if (!this.isPopupOpen()) {
                     this.setIcon(iconNormal);
-                    if (predioNormal && p.predioHoverUrl) predioNormal.setOpacity(1); 
                     if (predioHover) predioHover.setOpacity(0);   
                 }
             });
 
             marker.on('popupopen', function() {
                 this.setIcon(iconHover);
-                if (predioNormal && p.predioHoverUrl) predioNormal.setOpacity(0);
                 if (predioHover) predioHover.setOpacity(1);
             });
 
             marker.on('popupclose', function() {
                 this.setIcon(iconNormal);
-                if (predioNormal && p.predioHoverUrl) predioNormal.setOpacity(1);
                 if (predioHover) predioHover.setOpacity(0);
             });
 
             marker.setor = p.setor;
+            marker.tipo = p.tipo;
             marker.nome = p.nome;
             markersGroup[p.id] = marker;
             sectorLayer.marker = marker;
             sectorLayer.normalIcon = iconNormal;
+        }
+
+        // The existing SVG overlay is the hit area, so roads and empty map space stay inert.
+        if (predioNormal && p.tipo === 'predio') {
+            if (!p.pos) predioNormal.bindPopup(popupHtml, { maxWidth: 320 });
+            predioNormal.on('click', function(event) {
+                if (sectorLayer.marker) sectorLayer.marker.openPopup(event.latlng);
+                else predioNormal.openPopup(event.latlng);
+            });
+            predioNormal.on('mouseover', function() {
+                if (sectorLayer.marker) sectorLayer.marker.setIcon(iconHover);
+                if (predioHover) predioHover.setOpacity(1);
+            });
+            predioNormal.on('mouseout', function() {
+                if (sectorLayer.marker && sectorLayer.marker.isPopupOpen()) return;
+                if (sectorLayer.marker) sectorLayer.marker.setIcon(iconNormal);
+                if (predioHover) predioHover.setOpacity(0);
+            });
         }
     });
 
@@ -741,7 +785,9 @@ document.addEventListener('DOMContentLoaded', function() {
     listItems.forEach(item => {
         item.addEventListener('click', function() {
             const text = this.innerText;
-            const predioObj = prediosData.find(p => text.includes(p.nome) || text.startsWith(p.id));
+            const locationId = this.dataset.locationId;
+            const predioObj = prediosData.find(p => p.id === locationId) ||
+                prediosData.find(p => text.includes(p.nome) || text.startsWith(p.id));
 
             if (predioObj && markersGroup[predioObj.id]) {
                 focarNoPredio(predioObj);
@@ -753,7 +799,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // --- 5. FILTROS POR SETOR (TAGS) ---
-    const tagButtons = document.querySelectorAll('.tag-btn');
+    const tagButtons = document.querySelectorAll('.sector-filter-group .tag-btn');
 
     tagButtons.forEach(btn => {
         btn.addEventListener('click', function() {
@@ -801,9 +847,37 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Parking is a location category, independent from building sectors.
+    const parkingFilter = document.getElementById('parking-filter');
+    const setParkingVisible = visible => {
+        sectorLayers.filter(layer => layer.tipo === 'estacionamento').forEach(layer => {
+            if (layer.marker) {
+                if (!visible && layer.marker.isPopupOpen()) layer.marker.closePopup();
+                if (visible) map.addLayer(layer.marker);
+                else map.removeLayer(layer.marker);
+            }
+            if (layer.normalOverlay) {
+                if (visible) map.addLayer(layer.normalOverlay);
+                else map.removeLayer(layer.normalOverlay);
+            }
+            if (layer.hoverOverlay) {
+                if (visible) map.addLayer(layer.hoverOverlay);
+                else map.removeLayer(layer.hoverOverlay);
+            }
+        });
+    };
+    if (parkingFilter) {
+        parkingFilter.addEventListener('click', function() {
+            const visible = this.getAttribute('aria-pressed') !== 'true';
+            this.setAttribute('aria-pressed', String(visible));
+            this.classList.toggle('active', visible);
+            setParkingVisible(visible);
+        });
+    }
+
     // --- 6. BARRA DE PESQUISA MINIMALISTA ---
-    const searchInput = document.getElementById('sidebar-search-input');
-    const searchResultsList = document.getElementById('sidebar-search-results');
+    const searchInput = document.getElementById('search-input');
+    const searchResultsList = document.getElementById('search-results-list');
 
     if (searchInput && searchResultsList) {
         searchInput.addEventListener('input', function() {
@@ -815,8 +889,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
-            const correspondentes = prediosData.filter(p => 
-                p.nome.toLowerCase().includes(query) || p.id.toLowerCase().includes(query)
+            const correspondentes = prediosData.filter(p =>
+                p.tipo === 'predio' && p.pos &&
+                (p.nome.toLowerCase().includes(query) || p.id.toLowerCase().includes(query))
             );
 
             if (correspondentes.length > 0) {
@@ -858,6 +933,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 btn => btn.innerText.trim() === 'Todos'
             );
             if (todosBtn) todosBtn.click();
+            if (parkingFilter && parkingFilter.getAttribute('aria-pressed') !== 'true') parkingFilter.click();
 
             // Remove a seleção de todos os itens da lista lateral de prédios
             listItems.forEach(item => item.classList.remove('active'));
