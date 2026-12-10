@@ -8,7 +8,7 @@
   --mobile-wash: #f3f8f6;
 }
 
-.mobile-tabbar, .mobile-more-menu, .mobile-home-dashboard, .mobile-map-sheet, .mobile-map-controls { display: none; }
+.mobile-tabbar, .mobile-more-menu, .mobile-map-sheet, .mobile-map-controls { display: none; }
 .mobile-map-panel-head { display: none; }
 
 @media (max-width: 768px) {
@@ -101,30 +101,6 @@
   .home-intro .home-subtitle { font-size: 13px; }
   .home-hero { max-height: 176px; overflow: hidden; border-radius: 20px; }
   .home-hero img { width: 100%; height: 176px; object-fit: cover; }
-  .mobile-home-dashboard { display: grid; gap: 18px; }
-  .mobile-welcome { padding: 19px; border-radius: 20px; background: linear-gradient(135deg,#e8f6f0,#f9fcfb 75%); }
-  .mobile-eyebrow { color: #00796b; font-size: 10px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
-  .mobile-welcome h2, .mobile-section-heading h2 { margin: 6px 0 4px; color: var(--mobile-ink); font-size: 20px; line-height: 1.2; }
-  .mobile-welcome p { margin: 0; color: var(--mobile-muted); font-size: 13px; line-height: 1.5; }
-  .mobile-shortcuts { display: grid; gap: 9px; }
-  .mobile-shortcut { display: grid; grid-template-columns: 44px minmax(0,1fr) 15px; align-items: center; gap: 12px; min-height: 70px; padding: 11px 13px; border: 1px solid var(--mobile-line); border-radius: 17px; background: var(--mobile-surface); color: var(--mobile-ink); text-decoration: none; box-shadow: 0 3px 14px rgba(24,62,55,.04); }
-  .shortcut-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 14px; background: #e9f6f1; color: #00796b; font-size: 23px; }
-  .shortcut-events .shortcut-icon { background: #fff1e7; color: #bb5a15; }
-  .shortcut-menu .shortcut-icon { background: #f2eefe; color: #7050ae; }
-  .mobile-shortcut strong, .mobile-shortcut small { display: block; }
-  .mobile-shortcut strong { font-size: 14px; }
-  .mobile-shortcut small { margin-top: 3px; color: var(--mobile-muted); font-size: 11px; line-height: 1.3; }
-  .mobile-shortcut > b { color: #83928e; font-size: 21px; }
-  .mobile-upcoming { display: grid; gap: 10px; }
-  .mobile-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 8px; }
-  .mobile-section-heading a { color: #00796b; font-size: 12px; font-weight: 700; text-decoration: none; }
-  .mobile-upcoming-status { margin: 0; padding: 14px; border: 1px solid var(--mobile-line); border-radius: 14px; background: #fff; color: var(--mobile-muted); font-size: 12px; }
-  .mobile-upcoming-list { display: grid; gap: 8px; }
-  .mobile-upcoming-card { display: grid; grid-template-columns: 74px minmax(0,1fr); align-items: center; gap: 12px; min-height: 64px; padding: 10px 12px; border: 1px solid var(--mobile-line); border-radius: 15px; background: #fff; color: var(--mobile-ink); text-decoration: none; }
-  .mobile-event-date { color: #00796b; font-size: 11px; font-weight: 800; }
-  .mobile-event-details strong, .mobile-event-details small { display: block; }
-  .mobile-event-details strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; }
-  .mobile-event-details small { margin-top: 4px; color: var(--mobile-muted); font-size: 10px; }
   .home-purpose { padding: 18px !important; border: 1px solid var(--mobile-line); border-radius: 20px; background: #fff; }
   .home-purpose-text p { font-size: 13px; line-height: 1.65; }
 

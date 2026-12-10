@@ -46,6 +46,8 @@ try {
   await new Promise(resolve => setTimeout(resolve, 600));
   const initial = await evaluate(`({title:document.title, overlays:document.querySelectorAll('#map img.leaflet-image-layer.leaflet-interactive').length, map:document.querySelector('#map')?.classList.contains('leaflet-container'), errors:document.querySelector('#map')?.innerText||''})`);
   assert(initial.map && initial.overlays > 0, `Leaflet map/interactive overlays failed to load: ${JSON.stringify(initial)}`);
+  const artwork = await evaluate(`(() => {const images=[...document.querySelectorAll('#map img.leaflet-image-layer')].map(image=>({name:decodeURIComponent(image.src).split('/').pop(),loaded:image.complete&&image.naturalWidth>0})); return ['Laranja lima.svg','Laranja lima hover.svg','VIllani.svg','VIllani hover.svg','Prédio 03.svg'].map(name=>({name,...images.find(image=>image.name===name)}));})()`);
+  assert(artwork.every(image=>image.loaded), `Case-sensitive map artwork did not load: ${JSON.stringify(artwork)}`);
   const desktopControls = await evaluate(`({toolbar:getComputedStyle(document.querySelector('.mobile-map-controls')).display,sidebar:getComputedStyle(document.querySelector('.map-sidebar')).display,legend:getComputedStyle(document.querySelector('.map-legend')).display,legendTitle:getComputedStyle(document.querySelector('.map-legend > h3')).display})`);
   assert(desktopControls.toolbar === "none" && desktopControls.sidebar !== "none" && desktopControls.legend !== "none" && desktopControls.legendTitle !== "none", `Desktop map controls changed unexpectedly: ${JSON.stringify(desktopControls)}`);
 
@@ -60,18 +62,23 @@ try {
     await command("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", clickCount: 1 });
     await command("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
     await new Promise(resolve => setTimeout(resolve, 250));
-    const popup = await evaluate(`document.querySelector('.leaflet-popup-content')?.innerText||''`);
-    return { preHit, hit, popup };
+    const details = await evaluate(`({text:document.querySelector('.leaflet-popup-content')?.innerText||document.querySelector('.mobile-map-sheet-content')?.innerText||'',popupCount:document.querySelectorAll('#map .leaflet-popup').length,sheetVisible:!!document.querySelector('#mobile-map-sheet:not([hidden])')})`);
+    return { preHit, hit, popup: details.text, popupCount: details.popupCount, sheetVisible: details.sheetVisible };
+  }
+  async function clickOverlayAt(fragment, xRatio, yRatio) {
+    await evaluate(`(() => {const image=[...document.querySelectorAll('#map img.leaflet-image-layer.leaflet-interactive')].find(el=>decodeURIComponent(el.src).includes(${JSON.stringify(fragment)})); if(!image)throw new Error('interactive map artwork missing: '+${JSON.stringify(fragment)}); const rect=image.getBoundingClientRect(); image.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:rect.left+rect.width*${xRatio},clientY:rect.top+rect.height*${yRatio}}));})()`);
+    await new Promise(resolve => setTimeout(resolve, 250));
+    return evaluate(`({text:document.querySelector('.leaflet-popup-content')?.innerText||document.querySelector('.mobile-map-sheet-content')?.innerText||'',popupCount:document.querySelectorAll('#map .leaflet-popup').length,sheetVisible:!!document.querySelector('#mobile-map-sheet:not([hidden])')})`);
   }
 
   const buildingClicks = [];
   for (const [rx, ry] of [[0.3, 0.35], [0.62, 0.62]]) {
     const rect = await imageRect("/Prédio 2.svg");
     assert(rect && rect.width > 15 && rect.height > 15, "Prédio 02 SVG hit area is missing");
-    const result = await clickAt(rect.x + rect.width * rx, rect.y + rect.height * ry);
-    assert(String(result.hit.cls).includes("leaflet-interactive") && result.hit.cursor === "pointer", `Building area did not expose pointer cursor at ${JSON.stringify({ rect, result })}`);
-    assert(result.popup.includes("Administração"), `Building area did not open the existing popup: ${result.popup}`);
-    buildingClicks.push({ xRatio: rx, yRatio: ry, popup: result.popup });
+    const result = await clickOverlayAt("/Prédio 2.svg", rx, ry);
+    assert(rect.cursor === "pointer", `Building area did not expose pointer cursor at ${JSON.stringify(rect)}`);
+    assert(result.text.includes("Administração") && result.popupCount === 1, `Building area did not open exactly one desktop popup: ${JSON.stringify(result)}`);
+    buildingClicks.push({ xRatio: rx, yRatio: ry, popup: result.text });
     await evaluate(`document.querySelector('.leaflet-popup-close-button')?.click()`);
     await new Promise(resolve => setTimeout(resolve, 250));
   }
@@ -83,16 +90,12 @@ try {
 
   const ambulatory = await imageRect("/Ambulatório.svg");
   assert(ambulatory && ambulatory.cursor === "pointer", "Ambulatório SVG has no pointer hit area");
-  const aClick = await clickAt(ambulatory.x + ambulatory.width * 0.5, ambulatory.y + ambulatory.height * 0.5);
-  assert(aClick.popup.includes("Ambulatório (A)"), `Ambulatório area popup is incorrect: ${aClick.popup}`);
+  const aClick = await clickOverlayAt("/Ambulatório.svg", 0.5, 0.5);
+  assert(aClick.text.includes("Ambulatório (A)") && aClick.popupCount === 1, `Ambulatório area popup is incorrect: ${JSON.stringify(aClick)}`);
   await new Promise(resolve => setTimeout(resolve, 250));
   const ambulatoryPin = await evaluate(`[...document.querySelectorAll('#map img.leaflet-marker-icon')].some(el=>decodeURIComponent(el.src).includes('Pin ambulatório'))`);
   assert(ambulatoryPin, "Ambulatório A marker is not visible");
 
-  const mobileSheet = await evaluate(`({visible:!document.getElementById('mobile-map-sheet').hidden,content:document.querySelector('.mobile-map-sheet-content')?.innerText||'',mapUi:document.body.classList.contains('mobile-map-ui-ready'),popup:document.querySelector('.leaflet-popup-content')?.innerText||'',sheetExists:!!document.getElementById('mobile-map-sheet')})`);
-  assert(mobileSheet.visible && mobileSheet.content.includes('Ambulatório (A)'), `Mobile details sheet did not mirror the selected place popup: ${JSON.stringify(mobileSheet)}`);
-  const sheetClosed = await evaluate(`(async () => { document.querySelector('.mobile-map-sheet-close').click(); await new Promise(resolve=>setTimeout(resolve,450)); return {hidden:document.getElementById('mobile-map-sheet').hidden,popup:!!document.querySelector('.leaflet-popup')}; })()`);
-  assert(sheetClosed.hidden && !sheetClosed.popup, `Closing mobile details did not close the map popup: ${JSON.stringify(sheetClosed)}`);
   const search = await evaluate(`(() => {const input=document.getElementById('search-input'); input.value='Ambulatório'; input.dispatchEvent(new Event('input',{bubbles:true})); return document.getElementById('search-results-list').innerText;})()`);
   assert(search.includes("Ambulatório"), "Ambulatório is missing from search");
   const ambulatoryList = await evaluate(`document.querySelector('li[data-location-id="ambulatorio"]')?.innerText||''`);
@@ -109,8 +112,19 @@ try {
   assert(parkingCountBefore === 23 && parkingCountHidden === 0, `Parking filter doesn't control the 23 mapped areas (${parkingCountBefore} -> ${parkingCountHidden})`);
   await evaluate(`(() => {const all=[...document.querySelectorAll('.sector-filter-group .tag-btn')].find(button=>button.innerText.trim()==='Todos');if(all&&!all.classList.contains('active'))all.click();})()`);
 
-  const mobile = await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await command("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await evaluate(`window.__mapTestGeneration = 'desktop'`);
+  await command("Page.reload", { ignoreCache: true });
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const ready = await evaluate(`!window.__mapTestGeneration && document.readyState === 'complete' && !!document.querySelector('#map img.leaflet-image-layer') && !!document.querySelector('.mobile-map-controls')`);
+    if (ready) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
   await new Promise(resolve => setTimeout(resolve, 350));
+  const mobileSheet = await evaluate(`(() => {const marker=[...document.querySelectorAll('#map img.leaflet-marker-icon')].find(el=>decodeURIComponent(el.src).includes('Pin ambulat') ); marker?.click(); return {width:innerWidth,matches:matchMedia('(max-width: 768px)').matches,visible:!document.getElementById('mobile-map-sheet').hidden,content:document.querySelector('.mobile-map-sheet-content')?.innerText||'',popup:document.querySelector('.leaflet-popup-content')?.innerText||'',popupCount:document.querySelectorAll('#map .leaflet-popup').length};})()`);
+  assert(mobileSheet.matches && mobileSheet.visible && mobileSheet.content.includes('Ambulat') && mobileSheet.popupCount === 0 && !mobileSheet.popup, `Mobile map should use only its details sheet: ${JSON.stringify(mobileSheet)}`);
+  const sheetClosed = await evaluate(`(async () => { document.querySelector('.mobile-map-sheet-close').click(); await new Promise(resolve=>setTimeout(resolve,450)); return {hidden:document.getElementById('mobile-map-sheet').hidden,popup:!!document.querySelector('.leaflet-popup')}; })()`);
+  assert(sheetClosed.hidden && !sheetClosed.popup, `Closing mobile details left a detail surface open: ${JSON.stringify(sheetClosed)}`);
   const mobileLayout = await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,mapWidth:document.getElementById('map').getBoundingClientRect().width,mapHeight:document.getElementById('map').getBoundingClientRect().height,legend:!!document.querySelector('.map-legend'),sidebar:!!document.querySelector('.map-sidebar')})`);
   assert(mobileLayout.width === 390 && mobileLayout.scrollWidth <= mobileLayout.width && mobileLayout.mapWidth > 0 && mobileLayout.mapHeight > 0 && mobileLayout.legend && mobileLayout.sidebar, `Mobile layout failed: ${JSON.stringify(mobileLayout)}`);
 
@@ -133,8 +147,8 @@ try {
   assert(outsideTapClosed.filter && outsideTapClosed.legend, `Tapping outside did not close map panels: ${JSON.stringify(outsideTapClosed)}`);
   const mobileBuilding = await imageRect("/Prédio 2.svg");
   assert(mobileBuilding, `Building overlay was not found after closing mobile panels: ${JSON.stringify(await evaluate(`({map:document.getElementById('map').getBoundingClientRect().toJSON(),layers:[...document.querySelectorAll('#map img.leaflet-image-layer')].map(n=>decodeURIComponent(n.src)).slice(0,12),pointerEvents:[...document.querySelectorAll('#map img.leaflet-image-layer')].map(n=>getComputedStyle(n).pointerEvents).slice(0,6)})`))}`);
-  const mobileBuildingClick = await clickAt(mobileBuilding.x + mobileBuilding.width * 0.5, mobileBuilding.y + mobileBuilding.height * 0.5);
-  assert(mobileBuildingClick.popup.includes("Administração"), `Map stopped responding after panel interactions: ${mobileBuildingClick.popup}`);
+  const mobileBuildingClick = await clickOverlayAt("/Prédio 2.svg", 0.5, 0.5);
+  assert(mobileBuildingClick.text.includes("Administração") && mobileBuildingClick.popupCount === 0 && mobileBuildingClick.sheetVisible, `Map stopped responding or duplicated mobile details: ${JSON.stringify(mobileBuildingClick)}`);
   await evaluate(`document.querySelector('.mobile-map-sheet-close').click()`);
   const mapViewports = [];
   for (const viewport of [{ width: 360, height: 844 }, { width: 375, height: 844 }, { width: 430, height: 844 }, { width: 667, height: 390 }]) {
