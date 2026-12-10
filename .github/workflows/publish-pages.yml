@@ -37,7 +37,7 @@ jobs:
 
           fs.mkdirSync('dist/supabase', { recursive: true });
           for (const entry of fs.readdirSync('.')) {
-            if (/\.(html|css|js)$/.test(entry) && fs.statSync(entry).isFile()) {
+            if (/\.(html|css|js|mjs)$/.test(entry) && fs.statSync(entry).isFile()) {
               fs.copyFileSync(entry, `dist/${entry}`);
             }
           }

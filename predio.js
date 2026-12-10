@@ -30,7 +30,7 @@
         erro.hidden = false;
     }
 
-    // Foto: tenta img/predios/<id>.jpg (ou o campo "foto" do JSON).
+    // Foto: usa img/predios/<id>.jpg.
     // Enquanto o arquivo não existir, fica o espaço reservado.
     function criarFoto(predio) {
         const caixa = el('div', 'predio-foto');
@@ -46,7 +46,7 @@
             caixa.appendChild(img);
             rotulo.hidden = true;
         });
-        img.src = predio.foto || 'img/predios/' + predio.id + '.jpg';
+        img.src = 'img/predios/' + predio.id + '.jpg';
         return caixa;
     }
 

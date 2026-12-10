@@ -107,7 +107,21 @@ try {
   const landscape = await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bottomBar:!!document.querySelector('.mobile-tabbar'),hamburger:getComputedStyle(document.querySelector('.menu-toggle')).display})`);
   assert(landscape.scrollWidth <= landscape.width, `Landscape viewport overflows horizontally (${landscape.scrollWidth}px)`);
   assert(!landscape.bottomBar && landscape.hamburger !== "none", "Landscape viewport should have only the hamburger navigation");
-  console.log(JSON.stringify({ widths: [...widths, 1440], landscape: "667x390 passed", pages: pages.map(([page]) => page), nav: "hamburger only on mobile", horizontalOverflow: "none", desktopTabBar: "absent" }, null, 2));
+
+  const buildingPhotos = [];
+  for (const id of ["02", "12", "13"]) {
+    await command("Page.navigate", { url: `http://127.0.0.1:5500/predio.html?id=${id}` });
+    let photo = null;
+    for (let attempt = 0; attempt < 100; attempt++) {
+      photo = await evaluate(`(() => {const image=document.querySelector('.predio-foto-img'); return image ? {src:new URL(image.src).pathname,loaded:image.complete&&image.naturalWidth>0,width:image.naturalWidth} : null;})()`);
+      if (photo?.loaded) break;
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    assert(photo?.loaded && photo.src.endsWith(`/img/predios/${id}.jpg`), `Building ${id} photo did not load from its lowercase .jpg path: ${JSON.stringify(photo)}`);
+    buildingPhotos.push(`${id}.jpg`);
+  }
+
+  console.log(JSON.stringify({ widths: [...widths, 1440], landscape: "667x390 passed", pages: pages.map(([page]) => page), photos: buildingPhotos, nav: "hamburger only on mobile", horizontalOverflow: "none", desktopTabBar: "absent" }, null, 2));
 } finally {
   try { await command("Target.closeTarget", { targetId: target.id }); } catch {}
 }
