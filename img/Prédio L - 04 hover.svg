@@ -1,9 +1,9 @@
-<svg width="358" height="876" viewBox="0 0 358 876" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="394" height="912" viewBox="0 0 394 912" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_d_261_409)">
-<rect x="4" y="4" width="346" height="864" rx="14" fill="#FFAB33" stroke-width="8" stroke-linejoin="round" stroke="#1A1A1A"/>
+<rect x="9" y="9" width="372" height="890" rx="27" fill="#FFAB33" stroke-width="18" stroke-linejoin="round" stroke="white"/>
 </g>
 <defs>
-<filter id="filter0_d_261_409" x="0" y="0" width="358" height="876" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_d_261_409" x="0" y="0" width="394" height="912" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dx="3" dy="3"/>

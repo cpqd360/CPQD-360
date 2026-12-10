@@ -9,20 +9,28 @@
     <!-- RT02: Leaflet.js CSS (Biblioteca de Mapas) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
     <link rel="stylesheet" href="mobile-experience.css">
+    <script src="menu.js" defer></script>
 </head>
 <body>
 
 <!-- CABEÇALHO PRINCIPAL -->
 <header class="main-header">
     <div class="header-content">
+        <button type="button" class="menu-toggle" id="menu-toggle"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
         <a href="index.html" class="logo-link">
             <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
         </a>
 
-        <nav class="main-nav">
+        <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
             <a href="index.html" class="nav-item">INÍCIO</a>
             <a href="mapa.html" class="nav-item active">MAPA INTERATIVO</a>
-            <a href="servicos.html" class="nav-item">SERVIÇOS & AMENITIES</a>
+            <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
             <a href="eventos.html" class="nav-item">EVENTOS</a>
             <a href="admin.html" class="nav-item">LOGIN</a>
         </nav>
@@ -158,5 +166,6 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="script.js"></script>
     <script src="mobile-experience.js" defer></script>
+<script src="scroll-hint.js"></script>
 </body>
 </html>

@@ -32,7 +32,8 @@
   }
   .main-header .header-content { min-height: 40px; justify-content: flex-start; }
   .main-header .logo-cpqd { width: auto; max-width: 116px; height: 28px; object-fit: contain; }
-  .main-header .main-nav { display: none !important; }
+  .main-header .main-nav:not(.open) { display: none !important; }
+  .main-header .main-nav.open { display: flex !important; }
   .main-header .header-content > span { margin-left: auto; font-size: 10px !important; }
   .main-footer { padding-bottom: 8px; }
   .footer-content { padding-bottom: 14px !important; }

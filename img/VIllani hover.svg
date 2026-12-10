@@ -1,10 +1,10 @@
-<svg width="388" height="355" viewBox="0 0 388 355" fill="none" xmlns="http://www.w3.org/2000/svg">
+<svg width="424" height="391" viewBox="0 0 424 391" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g filter="url(#filter0_d_261_389)">
-<rect x="-7.07227" y="188.197" width="340" height="207" rx="18" transform="rotate(-35.052 -7.07227 188.197)" fill="#FFD133"/>
-<rect x="-1.50046" y="189.175" width="332" height="199" rx="14" transform="rotate(-35.052 -1.50046 189.175)" stroke="#1A1A1A" stroke-width="8" stroke-linejoin="round"/>
+<rect x="10.9297" y="206.199" width="340" height="207" rx="18" transform="rotate(-35.052 10.9297 206.199)" fill="#FFD133"/>
+<rect x="-1.60687" y="204" width="358" height="225" rx="27" transform="rotate(-35.052 -1.60687 204)" stroke="white" stroke-width="18" stroke-linejoin="round"/>
 </g>
 <defs>
-<filter id="filter0_d_261_389" x="0" y="0" width="387.074" height="354.583" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_d_261_389" x="0" y="0" width="423.078" height="390.585" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dx="3" dy="3"/>

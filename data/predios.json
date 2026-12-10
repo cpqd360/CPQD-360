@@ -7,12 +7,12 @@
     "descricao": "Prédio administrativo central do CPQD, que reúne áreas de apoio, a presidência e o jurídico.",
     "secoes": [
       {
-        "titulo": "1º andar",
-        "itens": ["RH", "Facilities", "Segurança do Trabalho"]
+        "titulo": "Térreo",
+        "itens": ["RH", "Facilities", "Segurança do Trabalho", "Comunicação", "Diretoria"]
       },
       {
-        "titulo": "2º andar",
-        "texto": "Destinado à presidência e ao jurídico do CPQD."
+        "titulo": "1º andar",
+        "itens": ["Jurídico", "Presidência"]
       }
     ]
   },
@@ -24,12 +24,14 @@
     "descricao": "Prédio dos setores financeiro, comercial e corporativo do CPQD.",
     "secoes": [
       {
-        "titulo": "Financeiro",
-        "texto": "Responsável pelo setor financeiro e comercial."
+        "titulo": "Financeiro e Comercial",
+        "texto": "Responsável pelos setores financeiros e comerciais do CPQD",
+        "itens":["Tesouraria", "Suprimentos", "Vendas e Pré-Vendas"]
       },
       {
-        "titulo": "Corporativo",
-        "texto": "Responsável por atividades do setor corporativo (DPS, DTIN, DGTIC)."
+        "titulo": "Software",
+        "texto": "Responsável por atividades voltadas para software.",
+        "itens":["Software sob medida", "Inteligência Artificial", "Blockchain", "Segurança da Informação"]
       }
     ]
   },
@@ -46,7 +48,8 @@
       },
       {
         "titulo": "Anfiteatro",
-        "texto": "Espaço semicircular em desnível para aulas, palestras e apresentações."
+        "texto": "Espaço semicircular em desnível para aulas, palestras e apresentações.",
+        "itens": ["Anfiteatro I", "Anfiteatro II"]
       }
     ]
   },
@@ -156,12 +159,45 @@
     "descricao": "Laboratório de ensaios técnicos e controle de qualidade de materiais.",
     "secoes": [
       {
-        "titulo": "Laboratório de ensaios",
-        "texto": "Realização de testes técnicos e controle de qualidade de materiais."
+        "titulo": "Laboratório de RF (Radiofrequência)",
+        "texto": "Mede de forma conduzida (via cabo conectado diretamente da placa/antena aos analisadores) como o equipamento transmite e recebe sinais sem fio, assegurando que opere nas faixas permitidas sem causar interferência em outros serviços."
       },
       {
-        "titulo": "Certificação SARS",
-        "texto": "Validação e conformidade com os padrões regulatórios SARS."
+        "titulo": "Laboratório de SAR (Taxa de Absorção Específica)",
+        "texto": "Avalia a quantidade de energia de RF absorvida pelo corpo humano durante o uso de dispositivos portáteis próximos à cabeça ou ao tronco. Utiliza um modelo anatômico (phantom) preenchido com líquido simulador de tecido e um braço robótico que mapeia a radiação em potência máxima."
+      },
+      {
+        "titulo": "Laboratório de EMC (Compatibilidade Eletromagnética)",
+        "texto": "Garante que o equipamento conviva com outros aparelhos sem falhas, dividindo-se em duas frentes",
+        "itens":[
+          "EMI (Emissão): Mede o ruído eletromagnético emitido pelo ar (radiada) ou devolvido à rede elétrica/cabos (conduzida).",
+          "EMS (Imunidade): Testa a resistência do aparelho a perturbações externas sem travar ou perder desempenho, aplicando choques estáticos (ESD), campos de rádio, surtos e quedas de tensão."
+        ]
+      },
+      {
+        "titulo": "Laboratório de Segurança Elétrica",
+        "texto": "Verifica a construção física e o comportamento elétrico do produto para evitar choques, incêndios, superaquecimento ou danos mecânicos em uso normal ou falha. Inclui inspeção interna de componentes e testes de bancada (alta tensão/Hi-Pot, corrente de fuga, elevação de temperatura, surtos e resistência física a impactos/quedas)."
+      }
+    ]
+  },
+  {
+    "id": "techoa",
+    "numero": "03",
+    "nome": "Techoá",
+    "setor": "Sustentabilidade",
+    "descricao": "Hub de inovação",
+    "secoes":[
+      {
+        "titulo": "Foco do hub",
+        "texto": " Inovação digital e sustentabilidade, com ênfase em Internet do Futuro (Web 3.0 / Web3+), deep tech, climate tech, agtech e soluções sustentáveis (incluindo iniciativas ligadas a data centers e inteligência artificial)."
+      },
+      {
+        "titulo": "Conexão com o ecossistema",
+        "texto": " Validação técnica, testes em escala real no Pólis de Tecnologia, aproximação entre startups e grandes empresas e apoio à estruturação de projetos de fomento."
+      },
+      {
+        "titulo": "Reconhecimento",
+        "texto": "Vencedor na categoria Ambiente de Inovação do Prêmio Finep de Inovação 2025 (Região Sudeste)."
       }
     ]
   }

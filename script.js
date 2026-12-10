@@ -94,7 +94,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pinHoverUrl: './img/Pin 05 hover.svg',
             pinSize: [17, 17],
             predioUrl: './img/Prédio 5 - auditorio.svg',
-            predioHoverUrl: './img/Prédio 5 - hover.svg',
+            predioHoverUrl: './img/Prédio 5 - auditorio hover.svg',
             predioBounds: [[411, 718], [321, 784]],
             popup: `
                 <div class="custom-popup-header"><h3>Auditório Principal</h3></div>
@@ -356,6 +356,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pos: [731, 1103],
             pinUrl: './img/Pin ambulatório hover.svg',
             pinHoverUrl: './img/Pin ambulatório hover.svg',
+            pinSize: [17, 17],
             predioUrl: './img/Ambulatório.svg',
             predioHoverUrl: './img/Ambulatório hover.svg',
             predioBounds: [[858, 1082], [728, 1106]],
@@ -387,6 +388,7 @@ document.addEventListener('DOMContentLoaded', function() {
             pinHoverUrl: './img/ícone restaurante hover.svg',
             pinSize: [17, 17],
             predioUrl: './img/villani.svg',
+            predioHoverUrl: './img/villani hover.svg',
             predioBounds: [[422, 193], [355, 282]]
         },
         {

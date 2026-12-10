@@ -1,13 +1,14 @@
-<svg width="457" height="547" viewBox="0 0 457 547" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="493" height="583" viewBox="0 0 493 583" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
 <g filter="url(#filter0_d_261_410)">
 <use xlink:href="#stroke0_261_410" fill="#FFAB33"/>
-<mask id="stroke1_261_410" fill="white">
+<mask id="stroke1_261_410" maskUnits="userSpaceOnUse" x="0" y="0" width="489" height="579" fill="black">
+<rect fill="white" width="489" height="579"/>
 <use xlink:href="#stroke0_261_410"/>
 </mask>
-<path d="M444.062 0H234.03C229.612 0 226.03 3.58172 226.03 8V59.8086C226.03 64.2269 222.449 67.8086 218.03 67.8086H8C3.58172 67.8086 0 71.3903 0 75.8086V534.475C0 538.893 3.58173 542.475 8 542.475H218.031C222.45 542.475 226.031 538.893 226.031 534.475V482.666C226.031 478.248 229.613 474.666 234.031 474.666H444.062C448.48 474.666 452.062 471.084 452.062 466.666V8C452.062 3.58172 448.48 0 444.062 0Z" stroke-width="16" stroke-linejoin="round" stroke="#1A1A1A" mask="url(#stroke1_261_410)"/>
+<path d="M462.062 18H252.03C247.612 18 244.03 21.5817 244.03 26V77.8086C244.03 82.2269 240.449 85.8086 236.03 85.8086H26C21.5817 85.8086 18 89.3903 18 93.8086V552.475C18 556.893 21.5817 560.475 26 560.475H236.031C240.45 560.475 244.031 556.893 244.031 552.475V500.666C244.031 496.248 247.613 492.666 252.031 492.666H462.062C466.48 492.666 470.062 489.084 470.062 484.666V26C470.062 21.5817 466.48 18 462.062 18Z" stroke-width="36" stroke-linejoin="round" stroke="white" mask="url(#stroke1_261_410)"/>
 </g>
 <defs>
-<filter id="filter0_d_261_410" x="0" y="0" width="456.062" height="546.475" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<filter id="filter0_d_261_410" x="0" y="0" width="492.062" height="582.475" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
 <feOffset dx="3" dy="3"/>
@@ -17,6 +18,6 @@
 <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_261_410"/>
 <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_261_410" result="shape"/>
 </filter>
-<path id="stroke0_261_410" d="M452.062 466.666C452.062 471.084 448.48 474.666 444.062 474.666H234.031C229.613 474.666 226.031 478.248 226.031 482.666V534.475C226.031 538.893 222.45 542.475 218.031 542.475H8C3.58173 542.475 0 538.893 0 534.475V75.8086C0 71.3903 3.58172 67.8086 8 67.8086H218.03C222.449 67.8086 226.03 64.2269 226.03 59.8086V8C226.03 3.58172 229.612 0 234.03 0H444.062C448.48 0 452.062 3.58172 452.062 8V466.666Z"/>
+<path id="stroke0_261_410" d="M470.062 484.666C470.062 489.084 466.48 492.666 462.062 492.666H252.031C247.613 492.666 244.031 496.248 244.031 500.666V552.475C244.031 556.893 240.45 560.475 236.031 560.475H26C21.5817 560.475 18 556.893 18 552.475V93.8086C18 89.3903 21.5817 85.8086 26 85.8086H236.03C240.449 85.8086 244.03 82.2269 244.03 77.8086V26C244.03 21.5817 247.612 18 252.03 18H462.062C466.48 18 470.062 21.5817 470.062 26V484.666Z"/>
 </defs>
 </svg>
