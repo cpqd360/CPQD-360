@@ -80,9 +80,9 @@ document.addEventListener('DOMContentLoaded', function() {
             popup: `
                 <div class="custom-popup-header"><h2>Prédio 02 - Administração</h2></div>
                 <div class="custom-popup-body">
-                    <p><strong>1º Andar</strong><br>Prédio administrativo central do CPQD (RH, Facilites, Segurança do Trabalho).</p>
+                    <p><strong>Térreo</strong><br>Prédio administrativo central do CPQD (RH, Facilites, Segurança do Trabalho).</p>
                     <hr>
-                    <p><strong>2ª andar</strong><br>Destinado a presidência e jurídico do CPQD.</p>
+                    <p><strong>1ª andar</strong><br>Destinado a presidência e jurídico do CPQD.</p>
                     <a class="popup-details-btn" href="predio.html?id=02">Ver Detalhes Completos</a>
                 </div>
             `
@@ -194,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             id: 'L05',
-            nome: 'L-05 - Laboratório SARS',
+            nome: 'L-05',
             setor: 'Laboratórios',
             pos: [950, 1310],
             pinUrl: './img/Pin L5.svg',
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             id: 'L03',
-            nome: 'L-03 - Laboratório SARS',
+            nome: 'L-03',
             setor: 'Laboratórios',
             pos: [788, 1370],
             pinUrl: './img/Pin L3.svg',
@@ -385,7 +385,6 @@ document.addEventListener('DOMContentLoaded', function() {
             predioBounds: [[858, 1082], [728, 1106]],
             popup: `
                 <div class="custom-popup-header"><h2>Ambulatório (A)</h2></div>
-                <div class="custom-popup-body"><p>Não há outras informações cadastradas para este local.</p></div>
             `
         },
         {
@@ -396,7 +395,7 @@ document.addEventListener('DOMContentLoaded', function() {
         },
         {
             id: 'Prédio L2',
-            nome: 'Prédio L2',
+            nome: 'L-02',
             pos: [787, 1302],
             pinUrl: './img/Pin L2.svg',
             pinSize: [17, 17],
