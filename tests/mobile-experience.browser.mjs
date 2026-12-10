@@ -48,16 +48,18 @@ try {
         if (ready) break;
         await new Promise(resolve => setTimeout(resolve, 100));
       }
-      const diagnostic = ready ? null : await evaluate(`({title:document.title,ready:document.readyState,shell:!!document.querySelector('.mobile-tabbar'),main:document.querySelector('main')?.className,body:document.body?.innerText.slice(0,120),scripts:[...document.scripts].map(s=>s.src).filter(Boolean)})`);
+      const diagnostic = ready ? null : await evaluate(`({title:document.title,ready:document.readyState,menu:!!document.querySelector('.menu-toggle'),main:document.querySelector('main')?.className,body:document.body?.innerText.slice(0,120),scripts:[...document.scripts].map(s=>s.src).filter(Boolean)})`);
       assert(ready, `${page} did not render ${selector} at ${width}px: ${JSON.stringify(diagnostic)}`);
-      const state = await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,nav:getComputedStyle(document.querySelector('.mobile-tabbar')).display,navItems:document.querySelectorAll('.mobile-tabbar a,.mobile-tabbar button').length,mainBottom:document.querySelector('main')?.getBoundingClientRect().bottom||0,viewportBottom:innerHeight})`);
+      const state = await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bottomBar:!!document.querySelector('.mobile-tabbar'),menu:document.querySelector('.menu-toggle'),mainNav:document.querySelector('.main-nav'),mainBottom:document.querySelector('main')?.getBoundingClientRect().bottom||0,viewportBottom:innerHeight})`);
       assert(state.scrollWidth <= state.width, `${page} overflows horizontally at ${width}px (${state.scrollWidth}px)`);
       if (width < 769) {
-        assert(state.nav !== "none" && state.navItems === 5, `${page} has no complete fixed five-area navigation at ${width}px`);
-        const more = await evaluate(`(() => {const button=document.querySelector('.mobile-more'); button.click(); const menu=document.getElementById('mobile-more-menu'); return {expanded:button.getAttribute('aria-expanded'),visible:!menu.hidden,links:[...menu.querySelectorAll('a')].map(a=>a.getAttribute('href')),bottom:[...document.querySelectorAll('.mobile-tabbar a')].map(a=>a.getAttribute('href')),hamburger:button.querySelector('svg path')?.getAttribute('d')};})()`);
-        assert(more.expanded === "true" && more.visible && more.links.includes("formulario.html") && more.links.includes("cardapios.html") && new Set(more.links).size === more.links.length && more.links.every(href=>!more.bottom.includes(href)) && more.hamburger?.includes("M4 6h16"), `${page} More menu is incomplete or duplicates a tab at ${width}px`);
+        assert(!state.bottomBar, `${page} still has a bottom navigation bar at ${width}px`);
+        if (state.menu && state.mainNav) {
+          const hamburger = await evaluate(`(() => {const button=document.querySelector('.menu-toggle'); const nav=document.querySelector('.main-nav'); button.click(); return {expanded:button.getAttribute('aria-expanded'),visible:getComputedStyle(nav).display!=='none',links:[...nav.querySelectorAll('a')].map(a=>a.getAttribute('href'))};})()`);
+          assert(hamburger.expanded === "true" && hamburger.visible && hamburger.links.includes("mapa.html") && hamburger.links.includes("eventos.html") && hamburger.links.includes("servicos.html"), `${page} hamburger navigation is unavailable at ${width}px: ${JSON.stringify(hamburger)}`);
+        }
       } else {
-        assert(state.nav === "none", `${page} desktop navigation was changed by mobile shell`);
+        assert(!state.bottomBar, `${page} desktop unexpectedly contains the removed mobile navigation`);
       }
       if (page === "index.html" && width < 769) {
         const identity = await evaluate(`({title:document.querySelector('.home-intro h1')?.innerText.trim(),subtitle:document.querySelector('.home-subtitle')?.innerText.trim(),hero:getComputedStyle(document.querySelector('.home-hero')).display,dashboard:!!document.querySelector('.mobile-home-dashboard'),shortcuts:document.querySelectorAll('.mobile-shortcuts a').length,upcoming:!!document.querySelector('.mobile-upcoming')})`);
@@ -99,13 +101,13 @@ try {
   await command("Emulation.setDeviceMetricsOverride", { width: 667, height: 390, deviceScaleFactor: 1, mobile: true });
   await command("Page.navigate", { url: "http://127.0.0.1:5500/eventos.html" });
   for (let attempt = 0; attempt < 80; attempt++) {
-    if (await evaluate("document.readyState==='complete' && !!document.querySelector('.mobile-tabbar')")) break;
+    if (await evaluate("document.readyState==='complete' && !!document.querySelector('.menu-toggle')")) break;
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  const landscape = await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,nav:getComputedStyle(document.querySelector('.mobile-tabbar')).display})`);
+  const landscape = await evaluate(`({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,bottomBar:!!document.querySelector('.mobile-tabbar'),hamburger:getComputedStyle(document.querySelector('.menu-toggle')).display})`);
   assert(landscape.scrollWidth <= landscape.width, `Landscape viewport overflows horizontally (${landscape.scrollWidth}px)`);
-  assert(landscape.nav !== "none", "Landscape viewport has no mobile navigation");
-  console.log(JSON.stringify({ widths: [...widths, 1440], landscape: "667x390 passed", pages: pages.map(([page]) => page), nav: "five areas and More menu passed", horizontalOverflow: "none", desktopTabBar: "hidden" }, null, 2));
+  assert(!landscape.bottomBar && landscape.hamburger !== "none", "Landscape viewport should have only the hamburger navigation");
+  console.log(JSON.stringify({ widths: [...widths, 1440], landscape: "667x390 passed", pages: pages.map(([page]) => page), nav: "hamburger only on mobile", horizontalOverflow: "none", desktopTabBar: "absent" }, null, 2));
 } finally {
   try { await command("Target.closeTarget", { targetId: target.id }); } catch {}
 }

@@ -34,7 +34,7 @@ test("Ambulatório A reuses its single purple map geometry and is searchable/fil
   assert.equal(ambulatory.predioUrl, "./img/Ambulatório.svg");
   assert.equal(ambulatory.setor, "Ambulatório");
   assert.match(ambulatory.popup, /Ambulatório \(A\)/);
-  assert.match(ambulatory.popup, /Não há outras informações cadastradas/);
+  assert.doesNotMatch(ambulatory.popup, /Não há outras informações cadastradas/);
   assert.equal(existsSync(path.join(root, "img", "Ambulatório.svg")), true);
   assert.match(html, /data-location-id="ambulatorio"[^>]*>[\s\S]*?A - Ambulatório/);
   assert.match(html, /<button class="tag-btn">Ambulatório<\/button>/);
@@ -111,9 +111,23 @@ test("mobile home retains the original identity and composition", () => {
   assert.match(home, /<h1>Bússola da Jornada - CPQD 360<\/h1>/);
   assert.match(home, /<p class="home-subtitle">Sua jornada interativa pelo campus\.<\/p>/);
   assert.match(home, /class="home-hero"/);
+  assert.match(home, /id="menu-toggle"/);
+  assert.match(home, /id="main-nav"/);
   assert.doesNotMatch(mobile, /mobile-shortcut|mobile-upcoming|mobile-home-dashboard/);
-  assert.match(mobile, /mais: '<path d="M4 6h16M4 12h16M4 18h16"\/>/);
+  assert.doesNotMatch(mobile, /mobile-tabbar|mobile-more-menu/);
+  assert.doesNotMatch(readFileSync(path.join(root, "mobile-experience.css"), "utf8"), /mobile-tabbar|mobile-more-menu|mobile-tabbar-height/);
   assert.doesNotMatch(mobile, /index\.html#home-purpose/);
   assert.doesNotMatch(home, /mobile-home-events\.js/);
   assert.doesNotMatch(mobile, /Boas-vindas ao campus/);
+});
+
+test("We Mover animation remains while its trigger, modal, and links stay removed", () => {
+  const home = readFileSync(path.join(root, "index.html"), "utf8");
+  const styles = readFileSync(path.join(root, "style.css"), "utf8");
+  const wemover = readFileSync(path.join(root, "wemover.js"), "utf8");
+  assert.match(home, /id="weMoverAnimation"/);
+  assert.doesNotMatch(home, /weMoverTrigger|weMoverModal|wemover-form-link|link\.youtube\.com\.br/);
+  assert.doesNotMatch(styles, /wemover-modal|wemover-form-link|home-mascot-trigger/);
+  assert.doesNotMatch(wemover, /weMoverTrigger|weMoverModal|openModal|closeModal/);
+  assert.match(wemover, /animationContainer/);
 });

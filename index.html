@@ -62,22 +62,12 @@
             </span>
 
             <!-- Personagem animado e clicável -->
-            <button
-                type="button"
-                class="home-mascot-trigger"
-                id="weMoverTrigger"
-                aria-label="Abrir mensagem do We Mover"
-                aria-haspopup="dialog"
-                aria-controls="weMoverModal">
-
-                <div
-                    id="weMoverAnimation"
-                    class="home-mascot-animation"
-                    role="img"
-                    aria-label="We Mover, mascote animado do CPQD 360">
-                </div>
-
-            </button>
+            <div
+                id="weMoverAnimation"
+                class="home-mascot-animation"
+                role="img"
+                aria-label="We Mover, mascote animado do CPQD 360">
+            </div>
 
         </div>
 
@@ -109,55 +99,6 @@
         <p>Bússola da Jornada - CPQD 360 © 2026 All Rights Reserved</p>
     </div>
 </footer>
-
-<!-- MODAL DO WE MOVER -->
-<div class="wemover-modal" id="weMoverModal" aria-hidden="true">
-
-    <!-- Fundo escurecido -->
-    <div class="wemover-modal-backdrop" data-wemover-close></div>
-
-    <!-- Conteúdo do pop-up -->
-    <section
-        class="wemover-modal-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="weMoverModalTitle"
-        aria-describedby="weMoverModalMessage"
-        tabindex="-1">
-
-        <!-- Botão fechar -->
-        <button
-            type="button"
-            class="wemover-modal-close"
-            aria-label="Fechar mensagem"
-            data-wemover-close>
-            &times;
-        </button>
-
-        <!-- Mensagem -->
-        <h2 id="weMoverModalTitle">
-            Links Úteis
-        </h2>
-
-        <p id="weMoverModalMessage">
-            <b>Link para vídeo (Apresentação)</b> link.youtube.com.br
-        </p>
-
-        <p id="weMoverModalMessage">
-            <b>Link para vídeo (CPQD-360)</b> link.youtube.com.br
-        </p>
-
-        <p id="weMoverModalMessage">
-            Ainda com dúvidas? Fale conosco!
-        </p>
-
-        <!-- Link do formulário -->
-        <a href="formulario.html" class="wemover-form-link">
-            Acessar formulário
-        </a>
-
-    </section>
-</div>
 
 <!-- BIBLIOTECA LOTTIE -->
 <script

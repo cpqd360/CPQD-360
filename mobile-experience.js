@@ -1,53 +1,5 @@
 (() => {
   const path = location.pathname.split("/").pop() || "index.html";
-  const active = path === "mapa.html" ? "mapa"
-    : path === "eventos.html" ? "eventos"
-      : path === "servicos.html" ? "servicos"
-        : path === "index.html" ? "inicio" : "mais";
-  const icon = (name) => ({
-    inicio: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
-    mapa: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/>',
-    eventos: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
-    servicos: '<path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3M8 12h8"/>',
-    mais: '<path d="M4 6h16M4 12h16M4 18h16"/>',
-  })[name];
-  const links = [
-    ["inicio", "Início", "index.html"], ["mapa", "Mapa", "mapa.html"],
-    ["eventos", "Eventos", "eventos.html"], ["servicos", "Serviços", "servicos.html"],
-  ];
-  const nav = document.createElement("nav");
-  nav.className = "mobile-tabbar";
-  nav.setAttribute("aria-label", "Navegação mobile");
-  nav.innerHTML = links.map(([key, label, href]) => `
-    <a class="mobile-tab${active === key ? " is-active" : ""}" href="${href}"${active === key ? ' aria-current="page"' : ""}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">${icon(key)}</svg><span>${label}</span>
-    </a>`).join("") + `
-    <button type="button" class="mobile-tab mobile-more${active === "mais" ? " is-active" : ""}" aria-expanded="false" aria-controls="mobile-more-menu">
-      <svg viewBox="0 0 24 24" aria-hidden="true">${icon("mais")}</svg><span>Mais</span>
-    </button>`;
-  const more = document.createElement("div");
-  more.id = "mobile-more-menu";
-  more.className = "mobile-more-menu";
-  more.hidden = true;
-  more.setAttribute("aria-label", "Mais opções");
-  more.innerHTML = `
-    <a href="cardapios.html"><span class="mobile-more-icon">☰</span><span>Cardápios</span></a>
-    <a href="formulario.html"><span class="mobile-more-icon">✎</span><span>Compartilhar ideias</span></a>
-    <a href="admin.html"><span class="mobile-more-icon">♙</span><span>Área administrativa</span></a>`;
-  document.body.append(nav, more);
-  const moreButton = nav.querySelector(".mobile-more");
-  moreButton.addEventListener("click", () => {
-    const open = more.hidden;
-    more.hidden = !open;
-    moreButton.setAttribute("aria-expanded", String(open));
-  });
-  document.addEventListener("click", event => {
-    if (!nav.contains(event.target) && !more.contains(event.target)) {
-      more.hidden = true;
-      moreButton.setAttribute("aria-expanded", "false");
-    }
-  });
-
   if (path === "mapa.html") {
     const sidebar = document.querySelector(".map-sidebar");
     const sidebarContent = document.getElementById("map-sidebar-content");
