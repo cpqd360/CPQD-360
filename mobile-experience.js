@@ -9,7 +9,7 @@
     mapa: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15m6-12v15"/>',
     eventos: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
     servicos: '<path d="M4 7h16l-1 13H5L4 7Z"/><path d="M9 8V5a3 3 0 0 1 6 0v3M8 12h8"/>',
-    mais: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+    mais: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   })[name];
   const links = [
     ["inicio", "Início", "index.html"], ["mapa", "Mapa", "mapa.html"],
@@ -33,8 +33,7 @@
   more.innerHTML = `
     <a href="cardapios.html"><span class="mobile-more-icon">☰</span><span>Cardápios</span></a>
     <a href="formulario.html"><span class="mobile-more-icon">✎</span><span>Compartilhar ideias</span></a>
-    <a href="admin.html"><span class="mobile-more-icon">♙</span><span>Área administrativa</span></a>
-    <a href="index.html#home-purpose"><span class="mobile-more-icon">ⓘ</span><span>Sobre o CPQD 360</span></a>`;
+    <a href="admin.html"><span class="mobile-more-icon">♙</span><span>Área administrativa</span></a>`;
   document.body.append(nav, more);
   const moreButton = nav.querySelector(".mobile-more");
   moreButton.addEventListener("click", () => {
@@ -48,26 +47,6 @@
       moreButton.setAttribute("aria-expanded", "false");
     }
   });
-
-  if (path === "index.html") {
-    const main = document.querySelector(".home-main");
-    const purpose = document.querySelector(".home-purpose");
-    if (main && purpose) {
-      purpose.id = "home-purpose";
-      const welcome = document.createElement("section");
-      welcome.className = "mobile-home-dashboard";
-      welcome.setAttribute("aria-label", "Atalhos e próximos eventos");
-      welcome.innerHTML = `
-        <div class="mobile-shortcuts">
-          <a class="mobile-shortcut shortcut-map" href="mapa.html"><span class="shortcut-icon">⌖</span><span><strong>Mapa do campus</strong><small>Prédios e localizações</small></span><b aria-hidden="true">›</b></a>
-          <a class="mobile-shortcut shortcut-events" href="eventos.html"><span class="shortcut-icon">▦</span><span><strong>Eventos</strong><small>Agenda e datas institucionais</small></span><b aria-hidden="true">›</b></a>
-          <a class="mobile-shortcut shortcut-services" href="servicos.html"><span class="shortcut-icon">▤</span><span><strong>Serviços</strong><small>Comodidades do campus</small></span><b aria-hidden="true">›</b></a>
-          <a class="mobile-shortcut shortcut-menu" href="cardapios.html"><span class="shortcut-icon">☰</span><span><strong>Cardápios</strong><small>Consulte as opções publicadas</small></span><b aria-hidden="true">›</b></a>
-        </div>
-        <section class="mobile-upcoming" aria-labelledby="mobile-upcoming-title"><div class="mobile-section-heading"><div><span class="mobile-eyebrow">Fique por dentro</span><h2 id="mobile-upcoming-title">Próximos eventos</h2></div><a href="eventos.html">Ver agenda</a></div><p class="mobile-upcoming-status" role="status">Carregando eventos publicados…</p><div class="mobile-upcoming-list"></div></section>`;
-      purpose.before(welcome);
-    }
-  }
 
   if (path === "mapa.html") {
     const sidebar = document.querySelector(".map-sidebar");
@@ -140,6 +119,10 @@
         sheet.classList.remove("is-expanded");
         document.dispatchEvent(new CustomEvent("cpqd-mobile-map-close"));
       };
+      document.addEventListener("cpqd-mobile-map-hide", () => {
+        sheet.hidden = true;
+        sheet.classList.remove("is-expanded");
+      });
       close.addEventListener("click", closeSheet);
       toggle.addEventListener("click", () => sheet.classList.toggle("is-expanded"));
       document.addEventListener("cpqd-map-popup", event => {

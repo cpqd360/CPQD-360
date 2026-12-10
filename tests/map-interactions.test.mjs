@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import vm from "node:vm";
@@ -9,13 +9,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const script = readFileSync(path.join(root, "script.js"), "utf8");
 const html = readFileSync(path.join(root, "mapa.html"), "utf8");
 const css = readFileSync(path.join(root, "style.css"), "utf8");
+const mobileScript = readFileSync(path.join(root, "mobile-experience.js"), "utf8");
 const arraySource = script.match(/const prediosData = (\[[\s\S]*?\n    \]);/)?.[1];
 assert.ok(arraySource, "map location registry exists");
 const locations = vm.runInNewContext(`(${arraySource})`);
 
 test("each existing building SVG is its own interactive hit area", () => {
   assert.match(script, /interactive:\s*p\.tipo\s*===\s*'predio'/);
-  assert.match(script, /predioNormal\.on\('click',[\s\S]*?marker\.openPopup\(event\.latlng\)/);
+  assert.match(script, /predioNormal\.on\('click',[\s\S]*?showMapDetails\(popupHtml, event\.latlng, sectorLayer\)/);
   assert.match(script, /predioNormal\.on\('mouseover'/);
   assert.match(script, /predioHover\.setOpacity\(1\)/);
   assert.doesNotMatch(script, /predioNormal\.setOpacity\(0\)/);
@@ -39,6 +40,28 @@ test("Ambulatório A reuses its single purple map geometry and is searchable/fil
   assert.match(html, /<button class="tag-btn">Ambulatório<\/button>/);
   assert.match(html, /color-ambul[\s\S]*Ambulatório \(A\)/);
   assert.match(css, /\.status-dot\.p-ambul\s*\{\s*background-color:\s*#AD4AED/);
+});
+
+test("all five corrected map artwork paths match SVG filename casing", () => {
+  const trackedNames = new Set(readdirSync(path.join(root, "img")));
+  const expected = [
+    ["./img/Laranja lima.svg", "Laranja lima.svg"],
+    ["./img/Laranja lima hover.svg", "Laranja lima hover.svg"],
+    ["./img/VIllani.svg", "VIllani.svg"],
+    ["./img/VIllani hover.svg", "VIllani hover.svg"],
+    ["./img/Prédio 03.svg", "Prédio 03.svg"],
+  ];
+  for (const [reference, filename] of expected) {
+    assert.ok(script.includes(`'${reference}'`), `map should reference ${reference}`);
+    assert.ok(trackedNames.has(filename), `tracked image ${filename} must match case exactly`);
+  }
+});
+
+test("map detail click selects only one viewport interface", () => {
+  assert.match(script, /if \(mobileDetailsQuery\.matches\)\s*\{\s*document\.dispatchEvent\(new CustomEvent\('cpqd-map-popup'/);
+  assert.match(script, /map\.openPopup\(mapDetailsPopup\.setLatLng\(latlng\)\.setContent\(content\)\)/);
+  assert.doesNotMatch(script, /marker\.bindPopup|predioNormal\.bindPopup/);
+  assert.match(mobileScript, /cpqd-mobile-map-hide/);
 });
 
 test("parking overlays retain their existing geometry and have a separate filter and legend", () => {
@@ -88,7 +111,9 @@ test("mobile home retains the original identity and composition", () => {
   assert.match(home, /<h1>Bússola da Jornada - CPQD 360<\/h1>/);
   assert.match(home, /<p class="home-subtitle">Sua jornada interativa pelo campus\.<\/p>/);
   assert.match(home, /class="home-hero"/);
-  assert.match(mobile, /mobile-shortcut shortcut-map/);
-  assert.match(mobile, /mobile-upcoming-title/);
+  assert.doesNotMatch(mobile, /mobile-shortcut|mobile-upcoming|mobile-home-dashboard/);
+  assert.match(mobile, /mais: '<path d="M4 6h16M4 12h16M4 18h16"\/>/);
+  assert.doesNotMatch(mobile, /index\.html#home-purpose/);
+  assert.doesNotMatch(home, /mobile-home-events\.js/);
   assert.doesNotMatch(mobile, /Boas-vindas ao campus/);
 });

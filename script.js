@@ -16,16 +16,39 @@ document.addEventListener('DOMContentLoaded', function() {
         zoomControl: false,
         attributionControl: false
     });
-    let activeMapPopup = null;
-    map.on('popupopen', function(event) {
-        activeMapPopup = event.popup;
-        const popupContent = event.popup.getContent();
-        if (typeof popupContent === 'string') {
-            document.dispatchEvent(new CustomEvent('cpqd-map-popup', { detail: popupContent }));
+    const mobileDetailsQuery = window.matchMedia('(max-width: 768px)');
+    const mapDetailsPopup = L.popup({ maxWidth: 320 });
+    let activeDetailLayer = null;
+    const resetActiveDetail = () => {
+        if (!activeDetailLayer) return;
+        if (activeDetailLayer.marker && activeDetailLayer.normalIcon) activeDetailLayer.marker.setIcon(activeDetailLayer.normalIcon);
+        if (activeDetailLayer.hoverOverlay) activeDetailLayer.hoverOverlay.setOpacity(0);
+        activeDetailLayer = null;
+    };
+    const hideMobileDetails = () => document.dispatchEvent(new CustomEvent('cpqd-mobile-map-hide'));
+    const closeMapDetails = () => {
+        map.closePopup(mapDetailsPopup);
+        hideMobileDetails();
+        resetActiveDetail();
+    };
+    const showMapDetails = (content, latlng, layer) => {
+        map.closePopup(mapDetailsPopup);
+        hideMobileDetails();
+        resetActiveDetail();
+        activeDetailLayer = layer;
+        if (layer.marker && layer.hoverIcon) layer.marker.setIcon(layer.hoverIcon);
+        if (layer.hoverOverlay) layer.hoverOverlay.setOpacity(1);
+        if (mobileDetailsQuery.matches) {
+            document.dispatchEvent(new CustomEvent('cpqd-map-popup', { detail: content }));
+            return;
         }
+        map.openPopup(mapDetailsPopup.setLatLng(latlng).setContent(content));
+    };
+    map.on('popupclose', function(event) {
+        if (event.popup === mapDetailsPopup) resetActiveDetail();
     });
-    map.on('popupclose', function(event) { if (activeMapPopup === event.popup) activeMapPopup = null; });
-    document.addEventListener('cpqd-mobile-map-close', function() { activeMapPopup?.remove(); });
+    document.addEventListener('cpqd-mobile-map-close', resetActiveDetail);
+    mobileDetailsQuery.addEventListener?.('change', closeMapDetails);
 
     const bounds = [[0, 0], [imageH, imageW]];
 
@@ -303,8 +326,8 @@ document.addEventListener('DOMContentLoaded', function() {
             pinUrl: './img/ícone restaurante.svg',
             pinHoverUrl: './img/ícone restaurante hover.svg',
             pinSize: [17, 17],
-            predioUrl: './img/Laranja Lima.svg',
-            predioHoverUrl: './img/Laranja Lima hover.svg',
+            predioUrl: './img/Laranja lima.svg',
+            predioHoverUrl: './img/Laranja lima hover.svg',
             predioBounds: [[530, 637], [481, 707]]
         },
         {
@@ -314,14 +337,14 @@ document.addEventListener('DOMContentLoaded', function() {
             pinUrl: './img/ícone restaurante.svg',
             pinHoverUrl: './img/ícone restaurante hover.svg',
             pinSize: [17, 17],
-            predioUrl: './img/Laranja Lima.svg',
-            predioHoverUrl: './img/Laranja Lima hover.svg',
+            predioUrl: './img/Laranja lima.svg',
+            predioHoverUrl: './img/Laranja lima hover.svg',
             predioBounds: [[886, 926], [858, 968]]
         },
         {
             id: 'Predios 3',
             nome: 'Predios 3',
-            predioUrl: './img/prédio 03.svg',
+            predioUrl: './img/Prédio 03.svg',
             predioBounds: [[353, 1254], [279, 1285]]
         },
 {
@@ -387,8 +410,8 @@ document.addEventListener('DOMContentLoaded', function() {
             pinUrl: './img/ícone restaurante.svg',
             pinHoverUrl: './img/ícone restaurante hover.svg',
             pinSize: [17, 17],
-            predioUrl: './img/villani.svg',
-            predioHoverUrl: './img/villani hover.svg',
+            predioUrl: './img/VIllani.svg',
+            predioHoverUrl: './img/VIllani hover.svg',
             predioBounds: [[422, 193], [355, 282]]
         },
         {
@@ -641,7 +664,9 @@ document.addEventListener('DOMContentLoaded', function() {
             marker: null,
             normalOverlay: predioNormal,
             hoverOverlay: predioHover,
-            normalIcon: null
+            normalIcon: null,
+            hoverIcon: null,
+            popupContent: popupHtml
         };
         sectorLayers.push(sectorLayer);
 
@@ -653,7 +678,9 @@ document.addEventListener('DOMContentLoaded', function() {
             iconHover = p.pinHoverUrl ? L.icon({ iconUrl: p.pinHoverUrl, iconSize: size, iconAnchor: anchor, popupAnchor: [0, -size[1]] }) : iconNormal;
 
             const marker = L.marker(p.pos, { icon: iconNormal }).addTo(map);
-            if (p.tipo === 'predio') marker.bindPopup(popupHtml, { maxWidth: 320 });
+            if (p.tipo === 'predio') marker.on('click', function(event) {
+                showMapDetails(popupHtml, event.latlng, sectorLayer);
+            });
             
             marker.on('mouseover', function() {
                 this.setIcon(iconHover);
@@ -662,20 +689,10 @@ document.addEventListener('DOMContentLoaded', function() {
             });
             
             marker.on('mouseout', function() {
-                if (!this.isPopupOpen()) {
+                if (activeDetailLayer !== sectorLayer) {
                     this.setIcon(iconNormal);
                     if (predioHover) predioHover.setOpacity(0);   
                 }
-            });
-
-            marker.on('popupopen', function() {
-                this.setIcon(iconHover);
-                if (predioHover) predioHover.setOpacity(1);
-            });
-
-            marker.on('popupclose', function() {
-                this.setIcon(iconNormal);
-                if (predioHover) predioHover.setOpacity(0);
             });
 
             marker.setor = p.setor;
@@ -684,21 +701,20 @@ document.addEventListener('DOMContentLoaded', function() {
             markersGroup[p.id] = marker;
             sectorLayer.marker = marker;
             sectorLayer.normalIcon = iconNormal;
+            sectorLayer.hoverIcon = iconHover;
         }
 
         // The existing SVG overlay is the hit area, so roads and empty map space stay inert.
         if (predioNormal && p.tipo === 'predio') {
-            if (!p.pos) predioNormal.bindPopup(popupHtml, { maxWidth: 320 });
             predioNormal.on('click', function(event) {
-                if (sectorLayer.marker) sectorLayer.marker.openPopup(event.latlng);
-                else predioNormal.openPopup(event.latlng);
+                showMapDetails(popupHtml, event.latlng, sectorLayer);
             });
             predioNormal.on('mouseover', function() {
                 if (sectorLayer.marker) sectorLayer.marker.setIcon(iconHover);
                 if (predioHover) predioHover.setOpacity(1);
             });
             predioNormal.on('mouseout', function() {
-                if (sectorLayer.marker && sectorLayer.marker.isPopupOpen()) return;
+                if (activeDetailLayer === sectorLayer) return;
                 if (sectorLayer.marker) sectorLayer.marker.setIcon(iconNormal);
                 if (predioHover) predioHover.setOpacity(0);
             });
@@ -773,10 +789,8 @@ document.addEventListener('DOMContentLoaded', function() {
         const destino = map.unproject(point, targetZoom);
 
         // Abre o popup sem disparar o autoPan antigo para não brigar com o flyTo
-        const popup = targetMarker.getPopup();
-        if (popup) popup.options.autoPan = false;
-        targetMarker.openPopup();
-        if (popup) popup.options.autoPan = true;
+        const targetLayer = sectorLayers.find(layer => layer.marker === targetMarker);
+        if (targetLayer) showMapDetails(targetLayer.popupContent, pinLatLng, targetLayer);
 
         map.flyTo(destino, targetZoom, { duration: 0.8 });
     }
