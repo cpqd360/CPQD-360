@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápios | CPQD 360</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="menu.js" defer></script>
+    <style>
+        body { background: var(--cpqd-green-light); }
+        .menus-container { width: min(900px, calc(100% - 32px)); margin: 40px auto; flex: 1; }
+        .menus-heading, .menu-card { background: #fff; border: 1px solid #E5E7EB; border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.06); }
+        .menus-heading { padding: 28px; margin-bottom: 18px; }
+        .menus-heading h1 { color: #00695C; font-size: 25px; margin-bottom: 6px; }
+        .menus-heading p, .menu-card p { color: #4B5563; font-size: 14px; line-height: 1.5; }
+        .menus-list { display: grid; gap: 14px; }
+        .menu-card { padding: 22px 24px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+        .menu-card-text { display: block; }
+        .menu-card-text .menu-rich-content { margin-top: 18px; padding-top: 14px; border-top: 1px solid #E5E7EB; color: #374151; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+        .menu-rich-content p { margin: 0 0 1em; white-space: pre-wrap; }
+        .menu-rich-content ul, .menu-rich-content ol { padding-left: 1.5em; margin: .25em 0 1em; }
+        .menu-rich-content li { padding-left: .2em; margin: .2em 0; }
+        .menu-rich-content hr { border: 0; border-top: 1px solid #D1D5DB; margin: 1.1em 0; }
+        .menu-card-text .menu-card-actions { display: none; }
+        .menu-card h2 { color: #111827; font-size: 18px; margin-bottom: 4px; }
+        .menu-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .menu-action { border: 1px solid #00796B; border-radius: 8px; padding: 9px 13px; background: white; color: #00695C; font: inherit; font-size: 13px; font-weight: 600; text-decoration: none; cursor: pointer; }
+        .menu-action:hover { background: #E0F2F1; }
+        .menu-action:focus-visible { outline: 2px solid #00796B; outline-offset: 2px; }
+        .menu-action:disabled { opacity: .6; cursor: wait; }
+        .menu-feedback { min-height: 21px; margin-top: 8px; color: #6B7280; font-size: 12px; }
+        .menu-empty { color: #6B7280; font-size: 14px; }
+        @media (max-width: 600px) {
+            .menus-container { margin: 22px auto; }
+            .menus-heading, .menu-card { padding: 19px 16px; }
+            .menu-card { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+    <link rel="stylesheet" href="mobile-experience.css">
+</head>
+<body>
+<!-- CABEÇALHO PRINCIPAL -->
+<header class="main-header">
+    <div class="header-content">
+        <button type="button" class="menu-toggle" id="menu-toggle"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="index.html" class="logo-link">
+            <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
+        </a>
+
+        <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+            <a href="index.html" class="nav-item active">INÍCIO</a>
+            <a href="mapa.html" class="nav-item">MAPA INTERATIVO</a>
+            <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
+            <a href="eventos.html" class="nav-item">EVENTOS</a>
+            <a href="admin.html" class="nav-item">LOGIN</a>
+        </nav>
+    </div>
+</header>
+
+    <main class="menus-container">
+        <section class="menus-heading">
+            <h1>Cardápios</h1>
+            <p>Consulte e baixe os cardápios publicados pelos restaurantes do CPQD.</p>
+        </section>
+        <section id="menus-list" class="menus-list" aria-live="polite">
+            <p class="menu-empty">Carregando cardápios publicados...</p>
+        </section>
+    </main>
+
+    <footer class="footer-bottom-bar" style="text-align:center;padding:15px;background:#fff;">
+        <p>Bússola da Jornada - CPQD 360 © All Rights Reserved</p>
+    </footer>
+
+    <script src="supabase-config.shared.js"></script>
+    <script type="module">
+        import { supabase, supabaseReady } from "./supabase/client.js";
+        const restaurants = [
+            { id: 'lecafe', name: 'Le Café', scope: 'leCafe' },
+            { id: 'thiane', name: 'Thiane Gastronomia', scope: 'thiane' },
+            { id: 'laranjalima', name: 'Laranja Lima Conveniência', scope: 'laranjaLima' },
+            { id: 'villani', name: 'Villani', scope: 'villani' }
+        ];
+        const list = document.getElementById('menus-list');
+
+        function appendStructuredRuns(parent, runs) {
+            if (!Array.isArray(runs)) return;
+            for (const run of runs) {
+                if (!run || typeof run !== 'object') continue;
+                if (run.type === 'break') {
+                    parent.appendChild(document.createElement('br'));
+                } else if (['text', 'bold', 'italic', 'boldItalic'].includes(run.type) && typeof run.text === 'string') {
+                    let node = document.createTextNode(run.text);
+                    if (run.type === 'italic' || run.type === 'boldItalic') {
+                        const italic = document.createElement('em');
+                        italic.appendChild(node);
+                        node = italic;
+                    }
+                    if (run.type === 'bold' || run.type === 'boldItalic') {
+                        const bold = document.createElement('strong');
+                        bold.appendChild(node);
+                        node = bold;
+                    }
+                    parent.appendChild(node);
+                }
+            }
+        }
+
+        function createRichMenuContent(content) {
+            const container = document.createElement('div');
+            container.className = 'menu-rich-content';
+            if (!content || !Array.isArray(content.blocks)) return container;
+            for (const block of content.blocks) {
+                if (block?.type === 'paragraph' && Array.isArray(block.runs)) {
+                    const paragraph = document.createElement('p');
+                    appendStructuredRuns(paragraph, block.runs);
+                    container.appendChild(paragraph);
+                } else if (block?.type === 'separator') {
+                    container.appendChild(document.createElement('hr'));
+                } else if (block?.type === 'list' && Array.isArray(block.items)) {
+                    const listElement = document.createElement(block.ordered === true ? 'ol' : 'ul');
+                    for (const runs of block.items) {
+                        const item = document.createElement('li');
+                        appendStructuredRuns(item, runs);
+                        listElement.appendChild(item);
+                    }
+                    container.appendChild(listElement);
+                }
+            }
+            return container;
+        }
+
+        function createMenuCard(restaurant, menu) {
+            const card = document.createElement('article');
+            card.className = menu.format === 'text' ? 'menu-card menu-card-text' : 'menu-card';
+            const details = document.createElement('div');
+            const title = document.createElement('h2');
+            title.textContent = restaurant.name;
+            details.appendChild(title);
+            if (menu.format === 'text') {
+                const formatLabel = document.createElement('p');
+                formatLabel.textContent = 'Cardápio em texto';
+                details.appendChild(formatLabel);
+                card.append(details, createRichMenuContent(menu.content));
+                return card;
+            }
+            const fileName = document.createElement('p');
+            fileName.textContent = menu.fileName;
+            details.appendChild(fileName);
+
+            const actions = document.createElement('div');
+            actions.className = 'menu-card-actions';
+            const openButton = document.createElement('button');
+            openButton.type = 'button';
+            openButton.className = 'menu-action';
+            openButton.textContent = 'Preparar visualização e download';
+            const feedback = document.createElement('p');
+            feedback.className = 'menu-feedback';
+            feedback.setAttribute('role', 'status');
+            openButton.addEventListener('click', async () => {
+                openButton.disabled = true;
+                feedback.textContent = 'Carregando PDF...';
+                try {
+                    const { data, error } = await supabase.functions.invoke('menu-download-url', {
+                        body: { scope_key: restaurant.scope }
+                    });
+                    if (error || !data?.url) throw error || new Error('download_unavailable');
+                    const response = await fetch(data.url);
+                    if (!response.ok) throw new Error('download_failed');
+                    const blob = await response.blob();
+                    const objectUrl = URL.createObjectURL(blob);
+                    const viewLink = document.createElement('a');
+                    viewLink.className = 'menu-action';
+                    viewLink.href = objectUrl;
+                    viewLink.target = '_blank';
+                    viewLink.rel = 'noopener noreferrer';
+                    viewLink.textContent = 'Visualizar PDF';
+                    const downloadLink = document.createElement('a');
+                    downloadLink.className = 'menu-action';
+                    downloadLink.href = objectUrl;
+                    downloadLink.download = menu.fileName;
+                    downloadLink.textContent = 'Baixar PDF';
+                    actions.replaceChildren(viewLink, downloadLink);
+                    feedback.textContent = '';
+                } catch (error) {
+                    console.error('Erro ao carregar cardápio:', error);
+                    feedback.textContent = 'Não foi possível carregar este cardápio.';
+                    openButton.disabled = false;
+                }
+            });
+            actions.append(openButton);
+            card.append(details, actions, feedback);
+            return card;
+        }
+
+        try {
+            if (!supabaseReady) throw new Error('Supabase local public key is not configured.');
+            const { data: rows, error } = await supabase.from('cardapios')
+                .select('scope_key,format,content,storage_path,file_name,published,updated_at').eq('published', true);
+            if (error) throw error;
+            const results = await Promise.allSettled(restaurants.map(async restaurant => {
+                const row = rows.find(item => item.scope_key === restaurant.scope);
+                if (!row) return null;
+                const menu = {
+                    format: row.format, content: row.content, storagePath: row.storage_path,
+                    fileName: row.file_name, atualizadoEm: row.updated_at
+                };
+                const expectedPath = new RegExp(`^published/${restaurant.scope}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.pdf$`);
+                if (menu.format === 'text') {
+                    if (!menu.content || !Array.isArray(menu.content.blocks) || menu.content.blocks.length > 300) return null;
+                    return { restaurant, menu };
+                }
+                if ((menu.format && menu.format !== 'pdf') || !expectedPath.test(menu.storagePath) || typeof menu.fileName !== 'string') return null;
+                return { restaurant, menu };
+            }));
+
+            list.replaceChildren();
+            const publishedMenus = results
+                .filter(result => result.status === 'fulfilled' && result.value)
+                .map(result => result.value);
+            if (!publishedMenus.length) {
+                const empty = document.createElement('p');
+                empty.className = 'menu-empty';
+                empty.textContent = results.some(result => result.status === 'rejected')
+                    ? 'Não foi possível carregar os cardápios agora.'
+                    : 'Nenhum cardápio publicado no momento.';
+                list.append(empty);
+            } else {
+                publishedMenus.forEach(({ restaurant, menu }) => list.append(createMenuCard(restaurant, menu)));
+            }
+        } catch (error) {
+            console.error('Erro ao consultar cardápios:', error);
+            list.replaceChildren();
+            const message = document.createElement('p');
+            message.className = 'menu-empty';
+            message.textContent = 'Não foi possível carregar os cardápios agora.';
+            list.append(message);
+        }
+    </script>
+    <script src="mobile-experience.js" defer></script>
+</body>
+</html>

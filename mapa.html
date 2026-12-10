@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pólis CPQD - Mapa 360 - Bússola da Jornada</title>
+    <!-- RT01: CSS Base Unificado -->
+    <link rel="stylesheet" href="style.css">
+    <!-- RT02: Leaflet.js CSS (Biblioteca de Mapas) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <link rel="stylesheet" href="mobile-experience.css">
+    <script src="menu.js" defer></script>
+</head>
+<body>
+
+<!-- CABEÇALHO PRINCIPAL -->
+<header class="main-header">
+    <div class="header-content">
+        <button type="button" class="menu-toggle" id="menu-toggle"
+                aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <a href="index.html" class="logo-link">
+            <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
+        </a>
+
+        <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+            <a href="index.html" class="nav-item">INÍCIO</a>
+            <a href="mapa.html" class="nav-item active">MAPA INTERATIVO</a>
+            <a href="servicos.html" class="nav-item">SERVIÇOS &amp; AMENITIES</a>
+            <a href="eventos.html" class="nav-item">EVENTOS</a>
+            <a href="admin.html" class="nav-item">LOGIN</a>
+        </nav>
+    </div>
+</header>
+
+<!-- BANNER DOS 50 ANOS CPQD RESTAURADO E ELEGANTE -->
+<div class="top-section-wrapper">
+    <section class="proto-header">
+        <h1>Bússola da Jornada - CPQD 360</h1>
+    </section>
+
+    <div class="hero-banner-container">
+        <img src="img/img_predio_mapa.jpg" alt="50 Anos CPQD" class="hero-banner-img" onerror="this.style.display='none'">
+    </div>
+</div>
+
+<!-- ÁREA PRINCIPAL DO MAPA -->
+<main class="map-section">
+    
+    <!-- Painel Lateral de Filtros (Esquerda) -->
+    <aside class="map-sidebar">
+        <button type="button" class="sidebar-toggle" id="sidebar-toggle"
+                aria-label="Fechar menu lateral" aria-controls="map-sidebar-content" aria-expanded="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#00796B"
+                stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+        </button>
+
+        <div class="map-sidebar-content" id="map-sidebar-content">
+            <div class="sidebar-search-wrapper">
+                <!-- BUSCA COM LUPA EMBUTIDA -->
+                <div class="sidebar-search-box">
+                    <svg class="search-icon-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#00796B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Buscar prédio...">
+                </div>
+                <ul class="search-results-dropdown" id="search-results-list"></ul>
+            </div>
+
+            <div class="filter-card">
+                <div class="filter-group sector-filter-group">
+                    <h3>FILTRAR POR SETOR</h3>
+                    <div class="tag-container">
+                        <button class="tag-btn active">Todos</button>
+                        <button class="tag-btn">Admin</button>
+                        <button class="tag-btn">Financeiro</button>
+                        <button class="tag-btn">Auditório</button>
+                        <button class="tag-btn">Laboratórios</button>
+                        <button class="tag-btn">Ambulatório</button>
+                    </div>
+                </div>
+
+                <div class="filter-group location-filter-group">
+                    <h3>FILTRAR POR LOCALIZAÇÃO</h3>
+                    <div class="tag-container">
+                        <button type="button" class="location-tag-btn active" id="parking-filter" aria-pressed="true">Estacionamento</button>
+                    </div>
+                </div>
+
+                <div class="building-list-group">
+                    <h3>PRÉDIOS</h3>
+                    <ul class="building-list">
+                        <li><span class="status-dot p-pd"></span> 02 - Administração</li>
+                        <li><span class="status-dot p-pd"></span> 04 - Financeiro e Corporativo</li>
+                        <li><span class="status-dot p-pd"></span> 05 - Auditório</li>
+                        <li class="active"><span class="status-dot p-lab"></span> 12 - Laboratório CFOA</li>
+                        <li><span class="status-dot p-lab"></span> L-04 - Laboratório SARS</li>
+                        <li><span class="status-dot p-generic"></span> 13 - Laboratório de Calibração</li>
+                        <li data-location-id="ambulatorio"><span class="status-dot p-ambul"></span> A - Ambulatório</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- CONTAINER DO MAPA INTERATIVO -->
+    <section id="secao-mapa">
+        <div id="map"></div>
+    </section>
+
+    <!-- Botão Resetar Visão -->
+    <button id="reset-map-btn" class="reset-btn" title="Redefinir Visão Original">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+        </svg>
+    </button>
+
+    <!-- Legenda do Mapa (Direita) -->
+    <div class="map-legend">
+        <h3>LEGENDA</h3>
+        <ul>
+            <li><span class="legend-color color-pd"></span> Prédios P&D</li>
+            <li><span class="legend-color color-lab"></span> Laboratórios</li>
+            <li><span class="legend-color color-ambul"></span> Ambulatório (A)</li>
+            <li><span class="legend-color color-anti"></span> Anfiteatro</li>
+            <li><span class="legend-color color-parking"></span> Estacionamento</li>
+            <li><span class="legend-color color-verde"></span> Áreas Verdes</li>
+            <li><span class="legend-color color-acesso"></span> Acessos</li>
+        </ul>
+    </div>
+
+    <section id="mobile-map-sheet" class="mobile-map-sheet" aria-label="Detalhes do local selecionado" hidden>
+        <div class="mobile-map-sheet-head">
+            <button type="button" class="mobile-map-sheet-toggle" aria-label="Expandir detalhes">⌃</button>
+            <button type="button" class="mobile-map-sheet-close" aria-label="Fechar detalhes">×</button>
+        </div>
+        <div class="mobile-map-sheet-content"></div>
+    </section>
+</main>
+
+<!-- RODAPÉ -->
+<footer class="main-footer">
+    <div class="footer-top-bar">
+    </div>
+    <div class="footer-content">
+        <div class="footer-col social-col">
+            <div class="contact-text">
+                <p class="title-serif">Quer compartilhar algo conosco?</p>
+                <a href="formulario.html" class="form-link">Link formulário</a>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom-bar">
+        <p>Bússola da Jornada - CPQD 360 © 2026 All Rights Reserved</p>
+    </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="script.js"></script>
+    <script src="mobile-experience.js" defer></script>
+<script src="scroll-hint.js"></script>
+</body>
+</html>

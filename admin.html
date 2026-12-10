@@ -118,18 +118,21 @@
             display: none;
         }
     </style>
+    <link rel="stylesheet" href="mobile-experience.css">
 </head>
 <body>
 
-    <!-- CABEÇALHO -->
-    <header class="main-header">
-        <div class="header-content">
-            <a href="index.html" class="logo-link">
-                <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
-            </a>
-            <span style="font-size: 12px; font-weight: 600; color: #00796B;">PAINEL ADMINISTRATIVO</span>
-        </div>
-    </header>
+<header class="main-header admin-header">
+    <div class="header-content">
+        <a href="index.html" class="admin-back-link">&larr; Voltar</a>
+
+        <a href="index.html" class="logo-link">
+            <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
+        </a>
+
+        <span class="admin-header-title">PAINEL ADMINISTRATIVO</span>
+    </div>
+</header>
 
     <!-- FORMULÁRIO DE LOGIN -->
     <div class="login-wrapper">
@@ -145,7 +148,7 @@
             <form id="loginForm" onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label for="email">E-mail do Estabelecimento</label>
-                    <input type="email" id="email" placeholder="ex: lecafe@cpqd.com.br" required>
+                    <input type="email" id="email" placeholder="ex: restaurante@empresa.com.br" required>
                 </div>
 
                 <div class="form-group">
@@ -167,27 +170,11 @@
         <p>Bússola da Jornada - CPQD 360 © All Rights Reserved</p>
     </footer>
 
-<!-- SDKs do Firebase (Modular v9/v10) -->
+<script src="supabase-config.shared.js"></script>
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { supabase, supabaseReady, toAppProfile } from "./supabase/client.js";
 
-    // Configuração do seu projeto
-    const firebaseConfig = {
-        apiKey: "AIzaSyCMIs6nsvccmGdhzsad8d_CjAQLCUgV8gg",
-        authDomain: "cpqd-360.firebaseapp.com",
-        projectId: "cpqd-360",
-        storageBucket: "cpqd-360.firebasestorage.app",
-        messagingSenderId: "756307346468",
-        appId: "1:756307346468:web:7a2f987064bdf4d7a804b1",
-        measurementId: "G-KPV28EBFJB"
-    };
-
-    // Inicializa Firebase
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const auth = supabase?.auth;
 
     const validScopes = {
         admin_geral: ['global'],
@@ -206,19 +193,22 @@
         errorMsg.style.display = 'none';
 
         try {
-            const userCredential = await signInWithEmailAndPassword(auth, email, password);
-            const userDoc = await getDoc(doc(db, 'usuarios', userCredential.user.uid));
+            if (!supabaseReady) throw new Error('supabase_not_configured');
+            const { data: sessionData, error: loginError } = await auth.signInWithPassword({ email, password });
+            if (loginError || !sessionData.user) throw loginError || new Error('login_failed');
+            const { data: profileRow, error: profileError } = await supabase.from('profiles')
+                .select('id,full_name,email,role,scope_key,status').eq('id', sessionData.user.id).maybeSingle();
 
-            if (!userDoc.exists()) {
-                await signOut(auth);
+            if (profileError || !profileRow) {
+                await auth.signOut();
                 errorMsg.innerText = 'Este usuário não possui cadastro administrativo ativo.';
                 errorMsg.style.display = 'block';
                 return;
             }
 
-            const profile = userDoc.data();
+            const profile = toAppProfile(profileRow);
             if (profile.status !== 'ativo' || !validScopes[profile.perfil]?.includes(profile.escopo)) {
-                await signOut(auth);
+                await auth.signOut();
                 errorMsg.innerText = profile.status === 'bloqueado'
                     ? 'Este usuário está bloqueado. Procure o administrador.'
                     : 'O cadastro administrativo possui perfil, escopo ou status inválido.';
@@ -226,13 +216,15 @@
                 return;
             }
 
-            sessionStorage.setItem('userLogado', userCredential.user.email);
+            sessionStorage.setItem('userLogado', sessionData.user.email);
             window.location.href = 'painel-admin.html';
         } catch (error) {
-            await signOut(auth);
+            if (auth) await auth.signOut();
             console.error("Erro na autenticação:", error);
-            errorMsg.innerText = error.code === 'permission-denied'
-                ? 'Não foi possível validar seu cadastro administrativo no Firestore.'
+            errorMsg.innerText = error.message === 'supabase_not_configured'
+                ? 'A configuração compartilhada do Supabase não está disponível.'
+                : error.code === 'permission-denied'
+                ? 'Não foi possível validar seu perfil de acesso.'
                 : 'E-mail ou senha incorretos ou usuário não cadastrado.';
             errorMsg.style.display = 'block';
         }
@@ -249,14 +241,19 @@
         }
 
         try {
-            await sendPasswordResetEmail(auth, emailInput.value.trim());
+            if (!supabaseReady) throw new Error('supabase_not_configured');
+            const { error } = await auth.resetPasswordForEmail(emailInput.value.trim(), {
+                redirectTo: new URL('set-password.html', window.location.href).toString()
+            });
+            if (error) throw error;
         } catch (error) {
             console.error('Erro ao solicitar redefinição de senha:', error);
         }
 
-        feedback.textContent = 'Se o endereço estiver cadastrado, o Firebase enviará instruções para definir ou redefinir a senha.';
+        feedback.textContent = 'Se o endereço estiver cadastrado, o Supabase enviará instruções para definir ou redefinir a senha.';
         feedback.style.display = 'block';
     });
 </script>
+    <script src="mobile-experience.js" defer></script>
 </body>
 </html>

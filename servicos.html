@@ -5,20 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CPQD 360 - Serviços & Amenities</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile-experience.css">
+    <script src="menu.js" defer></script>
 </head>
 <body>
 
-    <!-- CABEÇALHO -->
+<!-- CABEÇALHO -->
     <header class="main-header">
         <div class="header-content">
+            <button type="button" class="menu-toggle" id="menu-toggle"
+                    aria-label="Abrir menu" aria-expanded="false" aria-controls="main-nav">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
             <a href="index.html" class="logo-link">
                 <img src="img/CPQD_Logo_Positivo_RGB.png" alt="Logo CPQD" class="logo-cpqd">
             </a>
 
-            <nav class="main-nav">
-                <a href="index.html#secao-mapa" class="nav-item">MAPA INTERATIVO</a>
-                <a href="servicos.html" class="nav-item active">SERVIÇOS & AMENITIES</a>
+            <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+                <a href="index.html" class="nav-item">INÍCIO</a>
+                <a href="mapa.html" class="nav-item">MAPA INTERATIVO</a>
+                <a href="servicos.html" class="nav-item active">SERVIÇOS &amp; AMENITIES</a>
                 <a href="eventos.html" class="nav-item">EVENTOS</a>
+                <a href="admin.html" class="nav-item">LOGIN</a>
             </nav>
 
             <div class="search-container" id="searchContainer">
@@ -69,7 +80,7 @@
                         <a href="#" id="btn-cardapio-lecafe" data-restaurant="lecafe" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=lecafe#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=lecafe#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://wa.me/5519995571905" target="_blank" class="btn-link-action btn-location-sec">
@@ -97,7 +108,7 @@
                         <a href="#" id="btn-cardapio-thiane" data-restaurant="thiane" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=thiane#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=thiane#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://wa.me/5511942195851" target="_blank" class="btn-link-action btn-location-sec">
@@ -125,7 +136,7 @@
                         <a href="#" id="btn-cardapio-villani" data-restaurant="villani" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=villani#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=villani#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://wa.me/5519989234521" target="_blank" class="btn-link-action btn-location-sec">
@@ -153,7 +164,7 @@
                         <a href="#" id="btn-cardapio-laranjalima" data-restaurant="laranjalima" target="_blank" class="btn-link-action btn-cardapio-primary">
                             Ver Cardápio
                         </a>
-                        <a href="index.html?loc=laranjalima#secao-mapa" class="btn-link-action btn-location-sec">
+                        <a href="mapa.html?loc=laranjalima#secao-mapa" class="btn-link-action btn-location-sec">
                             📍 Ver no Mapa
                         </a>
                         <a href="https://chat.whatsapp.com/LUUc2PL1gxI8i9LVntNWTe?s=sh&p=a&ilr=4" target="_blank" class="btn-link-action btn-location-sec">
@@ -333,33 +344,17 @@
     <!-- RODAPÉ -->
     <footer class="main-footer">
         <div class="footer-top-bar">
-            <div class="top-bar-content">
-                <span>Algo que queira acrescentar?</span>
-                <a href="formulario.html" class="share-link">Compartilhe conosco!</a>
-            </div>
         </div>
-
         <div class="footer-content">
             <div class="footer-col social-col">
-                <div class="social-icons">
-                    <a href="#" class="social-icon" title="Facebook">
-                        <svg width="18" height="18" fill="#000" viewBox="0 0 24 24"><path d="M9 8H6v4h3v12h5V12h3.642L18 8h-4V6.333C14 5.374 14.5 5 15.5 5H18V0h-3.808C10.592 0 9 1.592 9 4.815V8z"/></svg>
-                    </a>
-                </div>
                 <div class="contact-text">
                     <p class="title-serif">Quer compartilhar algo conosco?</p>
-                    <p class="subtitle-contact">Entre em contato!</p>
+                    <a href="formulario.html" class="form-link">Link formulário</a>
                 </div>
             </div>
-
-            <div class="footer-col contact-col">
-                <a href="mailto:atendimento@cpqd.com.br">atendimento@cpqd.com.br</a>
-                <a href="formulario.html" class="form-link">Acessar Formulário</a>
-            </div>
         </div>
-
         <div class="footer-bottom-bar">
-            <p>Bússola da Jornada - CPQD 360 © All Rights Reserved</p>
+            <p>Bússola da Jornada - CPQD 360 © 2026 All Rights Reserved</p>
         </div>
     </footer>
 
@@ -453,40 +448,45 @@
         });
     </script>
 
-    <!-- Leitura em Tempo Real do Firebase -->
+    <script src="supabase-config.shared.js"></script>
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { supabase, supabaseReady } from "./supabase/client.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCMIs6nsvccmGdhzsad8d_CjAQLCUgV8gg",
-            authDomain: "cpqd-360.firebaseapp.com",
-            projectId: "cpqd-360",
-            storageBucket: "cpqd-360.firebasestorage.app",
-            messagingSenderId: "756307346468",
-            appId: "1:756307346468:web:7a2f987064bdf4d7a804b1",
-            measurementId: "G-KPV28EBFJB"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        onSnapshot(collection(db, "cardapios"), (snapshot) => {
-            snapshot.forEach((docSnap) => {
-                const restauranteId = docSnap.id;
-                const dados = docSnap.data();
-
-                if (dados && dados.link) {
-                    const btnCardapio = document.querySelector(`[data-restaurant="${restauranteId}"]`) ||
-                                        document.getElementById(`btn-cardapio-${restauranteId}`);
-
-                    if (btnCardapio) {
-                        btnCardapio.href = dados.link;
-                        btnCardapio.target = "_blank";
-                    }
+        const restaurants = ["leCafe", "thiane", "laranjaLima", "villani"];
+        function updateButton(menu) {
+            const restaurantId = ({ leCafe: "lecafe", thiane: "thiane", laranjaLima: "laranjalima", villani: "villani" })[menu.scope_key];
+                const button = document.querySelector(`[data-restaurant="${restaurantId}"]`) ||
+                    document.getElementById(`btn-cardapio-${restaurantId}`);
+                if (!button) return;
+                const isText = menu?.format === "text" && Array.isArray(menu.content?.blocks);
+                const isPdf = menu?.format === "pdf" && typeof menu.storage_path === "string";
+                if (isText || isPdf) {
+                    button.href = "cardapios.html";
+                    button.target = "_blank";
+                    button.rel = "noopener noreferrer";
+                } else {
+                    button.href = "#";
+                    button.removeAttribute("target");
                 }
+        }
+        async function refreshMenuLinks() {
+            if (!supabaseReady) return;
+            const { data, error } = await supabase.from("cardapios").select("scope_key,format,content,storage_path,published").eq("published", true);
+            if (error) { console.error("Falha ao consultar cardápios publicados."); return; }
+            restaurants.forEach(scope => {
+                const menu = data.find(item => item.scope_key === scope);
+                const restaurantId = ({ leCafe: "lecafe", thiane: "thiane", laranjaLima: "laranjalima", villani: "villani" })[scope];
+                const button = document.querySelector(`[data-restaurant="${restaurantId}"]`) || document.getElementById(`btn-cardapio-${restaurantId}`);
+                if (!menu) { if (button) { button.href = "#"; button.removeAttribute("target"); } return; }
+                updateButton(menu);
             });
-        });
+        }
+        await refreshMenuLinks();
+        supabase.channel("public-cardapios-links")
+            .on("postgres_changes", { event: "*", schema: "public", table: "cardapios" }, refreshMenuLinks)
+            .subscribe();
     </script>
+    <script src="mobile-experience.js" defer></script>
+    <script src="scroll-hint.js"></script>
 </body>
 </html>

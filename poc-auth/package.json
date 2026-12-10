@@ -1,0 +1,12 @@
+{
+  "name": "cpqd-360-auth-poc",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve:poc": "node scripts/serve-poc.mjs",
+    "test": "node test/profile-access.test.mjs"
+  },
+  "devDependencies": {
+    "supabase": "^3.5.0"
+  }
+}

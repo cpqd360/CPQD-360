@@ -85,13 +85,16 @@
         }
 
         .form-group input[type="text"],
+        .form-group input[type="email"],
         .form-group input[type="url"],
         .form-group select {
             width: 100%;
             padding: 10px 12px;
             border: 1px solid #D1D5DB;
             border-radius: 8px;
+            font-family: inherit;
             font-size: 14px;
+            line-height: 1.4;
             outline: none;
             box-sizing: border-box;
             transition: border-color 0.2s;
@@ -99,6 +102,68 @@
 
         .form-group input:focus, .form-group select:focus {
             border-color: #00796B;
+            box-shadow: 0 0 0 2px rgba(0, 121, 107, 0.14);
+        }
+
+        .form-group input[type="email"] {
+            appearance: none;
+            -webkit-appearance: none;
+            color: #1F2937;
+            background-color: #FFFFFF;
+        }
+
+        .form-group input[type="email"][readonly] {
+            cursor: default;
+        }
+
+        .restaurant-scope-actions {
+            margin-top: 8px;
+        }
+
+        .restaurant-create-dialog {
+            width: min(420px, calc(100% - 32px));
+            box-sizing: border-box;
+            max-height: calc(100% - 32px);
+            overflow: auto;
+            padding: 24px;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            color: #1F2937;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .restaurant-create-dialog::backdrop {
+            background: rgba(17, 24, 39, 0.48);
+        }
+
+        .restaurant-create-dialog h3 {
+            margin: 0 0 8px;
+            color: #00796B;
+            font-size: 18px;
+        }
+
+        .restaurant-create-dialog p {
+            color: #4B5563;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .restaurant-dialog-note {
+            margin: 0 0 16px;
+        }
+
+        .restaurant-dialog-feedback {
+            margin: 0 0 16px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .restaurant-dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
         }
 
         .divider {
@@ -221,6 +286,13 @@
             font-size: 13px;
             line-height: 1.5;
         }
+
+        .service-menu-list { display: grid; gap: 12px; margin-top: 18px; }
+        .service-menu-card { padding: 16px 18px; border: 1px solid #E5E7EB; border-radius: 10px; background: #fff; }
+        .service-menu-card h4 { margin: 0 0 6px; color: #1F2937; font-size: 15px; }
+        .service-menu-card p { margin: 0 0 10px; color: #6B7280; font-size: 13px; }
+        .service-menu-link { color: #00695C; font-weight: 600; font-size: 13px; }
+        .service-menu-status { margin-top: 14px !important; }
 
         .user-management-grid {
             display: grid;
@@ -385,7 +457,16 @@
                 padding: 16px;
             }
         }
-    </style>
+        .menu-mode-switch, .menu-editor-toolbar, .menu-editor-actions { display:flex; flex-wrap:wrap; gap:8px; margin:16px 0; }
+        .menu-mode-switch [aria-pressed="true"] { background:#E0F2F1; font-weight:700; }
+        .menu-text-editor { min-height:300px; padding:16px; border:1px solid #D1D5DB; border-radius:8px; background:#fff; color:#1F2937; font:inherit; line-height:1.6; overflow-wrap:anywhere; }
+        .menu-text-editor:focus { outline:2px solid #00796B; outline-offset:1px; }
+        .menu-text-preview { min-height:200px; padding:20px; border:1px solid #E5E7EB; border-radius:12px; background:#fff; color:#1F2937; line-height:1.6; overflow-wrap:anywhere; box-shadow:0 4px 14px rgba(0,0,0,.06); }
+        .menu-text-preview p { margin:0 0 1em; white-space:pre-wrap; }
+        .menu-text-preview ul, .menu-text-preview ol { padding-left:1.5em; }
+        .menu-text-preview hr { border:0; border-top:1px solid #D1D5DB; margin:1em 0; }
+        .menu-editor-note { color:#6B7280; font-size:13px; line-height:1.5; }    </style>
+    <link rel="stylesheet" href="mobile-experience.css">
 </head>
 <body>
 
@@ -422,6 +503,97 @@
                 <p>Esta seção está preparada para receber sua funcionalidade na etapa correspondente.</p>
             </section>
 
+            <section id="panel-view-eventos" class="panel-view event-admin-view" hidden aria-labelledby="event-admin-heading">
+                <header class="event-admin-intro">
+                    <div>
+                        <h3 id="event-admin-heading">Gerenciar Eventos</h3>
+                        <p>Cadastre e mantenha eventos, emendas de feriados e datas institucionais do campus.</p>
+                    </div>
+                    <a class="event-public-link" href="eventos.html" target="_blank" rel="noopener noreferrer">Abrir calendário público</a>
+                </header>
+                <p id="event-admin-feedback" class="event-admin-feedback" role="status" aria-live="polite" hidden></p>
+
+                <div class="event-admin-layout">
+                    <section class="event-admin-card" aria-labelledby="event-form-heading">
+                        <h4 id="event-form-heading">Cadastrar evento</h4>
+                        <form id="event-admin-form">
+                            <input type="hidden" id="event-edit-id">
+                            <div class="event-form-field">
+                                <label for="event-record-type">Categoria</label>
+                                <select id="event-record-type" required>
+                                    <option value="event">Evento</option>
+                                    <option value="bridge">Emenda de feriado</option>
+                                    <option value="institutional_date">Feriado / data institucional</option>
+                                </select>
+                            </div>
+                            <div class="event-form-field">
+                                <label for="event-title">Título</label>
+                                <input id="event-title" type="text" maxlength="160" required>
+                            </div>
+                            <div class="event-form-field">
+                                <label for="event-location">Local</label>
+                                <input id="event-location" type="text" maxlength="240" placeholder="Ex.: Auditório">
+                            </div>
+                            <div class="event-form-field">
+                                <label for="event-description">Descrição</label>
+                                <textarea id="event-description" rows="4" maxlength="10000"></textarea>
+                            </div>
+                            <label class="event-all-day-toggle"><input id="event-all-day" type="checkbox"> Dia inteiro</label>
+                            <div class="event-date-grid">
+                                <div class="event-form-field">
+                                    <label for="event-start-date">Data inicial</label>
+                                    <input id="event-start-date" type="date" required>
+                                </div>
+                                <div class="event-form-field event-time-field">
+                                    <label for="event-start-time">Horário inicial</label>
+                                    <input id="event-start-time" type="time" value="09:00" required>
+                                </div>
+                                <div class="event-form-field">
+                                    <label for="event-end-date">Data final <span id="event-end-date-hint">(inclusiva)</span></label>
+                                    <input id="event-end-date" type="date" required>
+                                </div>
+                                <div class="event-form-field event-time-field">
+                                    <label for="event-end-time">Horário final</label>
+                                    <input id="event-end-time" type="time" value="10:00" required>
+                                </div>
+                            </div>
+                            <div class="event-form-field">
+                                <label for="event-image">Imagem (JPG, PNG ou WebP; até 5 MiB)</label>
+                                <input id="event-image" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp">
+                                <small id="event-image-current" class="event-image-current" hidden></small>
+                                <button type="button" id="event-image-remove" class="event-image-remove" hidden>Remover imagem atual</button>
+                            </div>
+                            <p class="event-form-note">Novos eventos são salvos como rascunho. O calendário público só exibe registros publicados.</p>
+                            <div class="event-form-actions">
+                                <button type="submit" id="event-save-button" class="btn-save">Cadastrar evento</button>
+                                <button type="button" id="event-cancel-edit" class="btn-secondary" hidden>Cancelar edição</button>
+                            </div>
+                        </form>
+                    </section>
+
+                    <section class="event-admin-card event-admin-list-card" aria-labelledby="event-list-heading">
+                        <div class="event-admin-list-heading">
+                            <div>
+                                <h4 id="event-list-heading">Eventos cadastrados</h4>
+                                <p>Rascunhos e eventos publicados disponíveis para sua conta.</p>
+                            </div>
+                            <button type="button" id="event-list-refresh" class="btn-secondary">Atualizar</button>
+                        </div>
+                        <p id="event-list-status" class="event-list-status" role="status" aria-live="polite">Carregando eventos...</p>
+                        <div id="event-admin-list" class="event-admin-list"></div>
+                    </section>
+                </div>
+            </section>
+
+            <section id="panel-view-servicos" class="panel-view panel-structure" hidden aria-labelledby="services-menu-heading">
+                <h3 id="services-menu-heading">Serviços &amp; Amenities</h3>
+                <p>Cardápios publicados e disponíveis para consulta.</p>
+                <p class="menu-editor-note">O Admin Geral tem acesso de leitura. Publicação, edição e despublicação continuam disponíveis somente para o perfil Restaurante, conforme as regras atuais.</p>
+                <p id="services-menu-status" class="service-menu-status" role="status" aria-live="polite">Carregando cardápios...</p>
+                <div id="services-menu-list" class="service-menu-list"></div>
+                <p><a class="service-menu-link" href="cardapios.html" target="_blank" rel="noopener noreferrer">Abrir página pública de cardápios</a></p>
+            </section>
+
             <section id="panel-view-usuarios" class="panel-view" hidden>
                 <div id="user-management-feedback" class="user-management-feedback" role="status" aria-live="polite"></div>
 
@@ -452,8 +624,11 @@
                                 <select id="new-user-scope" required disabled>
                                     <option value="">Selecione primeiro um perfil</option>
                                 </select>
+                                <div class="restaurant-scope-actions">
+                                    <button type="button" id="open-new-restaurant-dialog" class="btn-secondary" hidden>+ Cadastrar novo restaurante</button>
+                                </div>
                             </div>
-                            <p class="user-status-note">Status inicial: <strong>Ativo</strong>. Um email do Firebase será enviado para a pessoa configurar a própria senha.</p>
+                            <p class="user-status-note">Status inicial: <strong>Ativo</strong>. Um convite será enviado para a pessoa configurar a própria senha.</p>
                             <button type="submit" class="btn-save">Criar usuário</button>
                         </form>
                     </div>
@@ -499,6 +674,22 @@
                     </div>
                 </div>
 
+                <dialog id="new-restaurant-dialog" class="restaurant-create-dialog" aria-labelledby="new-restaurant-dialog-title">
+                    <h3 id="new-restaurant-dialog-title">Cadastrar novo restaurante</h3>
+                    <p class="restaurant-dialog-note">Informe o nome do estabelecimento para visualizar esta etapa do cadastro.</p>
+                    <form id="new-restaurant-form">
+                        <div class="form-group">
+                            <label for="new-restaurant-name">Nome do restaurante</label>
+                            <input type="text" id="new-restaurant-name" required maxlength="120" autocomplete="organization">
+                        </div>
+                        <p id="new-restaurant-feedback" class="restaurant-dialog-feedback" role="status" aria-live="polite" hidden></p>
+                        <div class="restaurant-dialog-actions">
+                            <button type="button" id="cancel-new-restaurant" class="btn-secondary">Cancelar</button>
+                            <button type="submit" class="btn-save">Cadastrar</button>
+                        </div>
+                    </form>
+                </dialog>
+
                 <h3 class="user-list-heading">Usuários cadastrados</h3>
                 <div class="user-table-wrap">
                     <table class="user-table">
@@ -520,29 +711,76 @@
             </section>
 
             <section id="panel-view-cardapios" class="panel-view" hidden>
-                <div id="success-alert" class="alert-success" role="status">
-                    Cardápio atualizado com sucesso! As alterações já estão visíveis no site público.
+                <div id="success-alert" class="alert-success" role="status" aria-live="polite"></div>
+                <p id="menu-feedback" class="user-management-feedback" role="status" aria-live="polite"></p>
+                <p class="user-status-note">Página pública: <a href="cardapios.html" target="_blank" rel="noopener noreferrer">abrir cardápios publicados</a></p>
+
+                <div class="menu-mode-switch" role="group" aria-label="Modalidade do cardápio">
+                    <button type="button" id="menu-pdf-mode-button" class="btn-secondary" aria-pressed="true">Enviar PDF</button>
+                    <button type="button" id="menu-text-mode-button" class="btn-secondary" aria-pressed="false">Escrever cardápio</button>
                 </div>
+                <div id="menu-pdf-mode">
+                    <form id="menuForm" onsubmit="handleSaveMenu(event)">
+                    <div class="form-section">
+                        <h3 id="menu-destination-heading">Restaurante de destino</h3>
+                        <div class="form-group">
+                            <label id="menu-destination-label" for="menu-destination">Restaurante</label>
+                            <select id="menu-destination" hidden>
+                                <option value="leCafe">Le Café</option>
+                                <option value="thiane">Thiane</option>
+                                <option value="laranjaLima">Laranja Lima</option>
+                                <option value="villani">Villani</option>
+                            </select>
+                            <p id="restaurant-name" style="margin:0; color:#374151; font-size:14px;"></p>
+                        </div>
+                    </div>
 
-<form id="menuForm" onsubmit="handleSaveMenu(event)">
-    <div class="form-section">
-        <h3>Meu Restaurante</h3>
-        <div class="form-group">
-            <p id="restaurant-name" style="margin:0; color:#374151; font-size:14px;"></p>
-        </div>
-    </div>
+                    <div class="form-section">
+                        <h3>Cardápio publicado</h3>
+                        <div class="form-group">
+                            <div id="current-menu-file" class="user-status-note">Nenhum cardápio publicado.</div>
+                            <div class="menu-editor-actions">
+                                <button type="button" id="menu-edit-text-button" class="btn-secondary" hidden>Editar cardápio em texto</button>
+                                <button type="button" id="menu-unpublish-button" class="btn-secondary" hidden>Despublicar cardápio</button>
+                            </div>
+                        </div>
+                    </div>
 
-    <div class="form-section">
-        <h3>2. Atualizar Mídia do Cardápio</h3>
-        <div class="form-group">
-            <label for="menuLink">Link do Cardápio (Google Drive, Canva ou PDF Online)</label>
-            <input type="url" id="menuLink" placeholder="https://drive.google.com/file/d/exemplo/view" required>
-        </div>
-    </div>
+                    <div class="form-section">
+                        <h3>Enviar novo cardápio</h3>
+                        <div class="form-group">
+                            <label for="menuFile">Arquivo PDF (máximo de 20 MiB)</label>
+                            <input type="file" id="menuFile" accept="application/pdf,.pdf" required>
+                        </div>
+                    </div>
 
-    <button type="submit" class="btn-save">Publicar Novo Cardápio</button>
-</form>
-            </section>
+                    <button id="menu-save-button" type="submit" class="btn-save">Publicar cardápio</button>
+                    </form>
+                </div>
+                <section id="menu-text-mode" hidden aria-labelledby="menu-text-heading">
+                    <h3 id="menu-text-heading">Escrever cardápio</h3>
+                    <p class="menu-editor-note">Restaurante: <span id="restaurant-name-text"></span></p>
+                    <p class="menu-editor-note">Cole a mensagem recebida. O rascunho fica nesta página até ser publicado.</p>
+                    <div class="menu-editor-toolbar" role="toolbar" aria-label="Formatação do cardápio">
+                        <button type="button" class="btn-secondary" data-editor-command="bold" aria-label="Negrito"><strong>N</strong></button>
+                        <button type="button" class="btn-secondary" data-editor-command="italic" aria-label="Itálico"><em>I</em></button>
+                        <button type="button" class="btn-secondary" data-editor-command="insertUnorderedList">Lista</button>
+                        <button type="button" class="btn-secondary" data-editor-command="insertHorizontalRule">Inserir separador</button>
+                        <button type="button" id="menu-text-example-button" class="btn-secondary">Carregar exemplo</button>
+                    </div>
+                    <div id="menu-text-editor" class="menu-text-editor" contenteditable="true" role="textbox" aria-label="Conteúdo do cardápio" aria-multiline="true"></div>
+                    <div class="menu-editor-actions"><button type="button" id="menu-text-preview-button" class="btn-secondary">Visualizar prévia</button></div>
+                </section>
+                <section id="menu-text-preview-mode" hidden aria-labelledby="menu-preview-heading">
+                    <h3 id="menu-preview-heading">Prévia do cardápio</h3>
+                    <article id="menu-text-preview" class="menu-text-preview" aria-label="Prévia pública do cardápio"></article>
+                    <div class="menu-editor-actions">
+                        <button type="button" id="menu-text-back-button" class="btn-secondary">Voltar para edição</button>
+                        <button type="button" id="menu-text-publish-button" class="btn-save">Publicar cardápio</button>
+                    </div>
+                    <p id="menu-text-preview-feedback" class="menu-editor-note" role="status" aria-live="polite"></p>
+                </section>
+                </section>
         </div>
     </div>
 
@@ -551,29 +789,37 @@
         <p>Bússola da Jornada - CPQD 360 © All Rights Reserved</p>
     </footer>
 
-<!-- SDKs do Firebase -->
+<script src="supabase-config.shared.js"></script>
 <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, getDocs, onSnapshot, collection, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-functions.js";
+    import { supabase, supabaseReady, toAppProfile, invokeAdminFunction } from "./supabase/client.js";
+    import { initializeEventsAdmin } from "./events-admin.js";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyCMIs6nsvccmGdhzsad8d_CjAQLCUgV8gg",
-        authDomain: "cpqd-360.firebaseapp.com",
-        projectId: "cpqd-360",
-        storageBucket: "cpqd-360.firebasestorage.app",
-        messagingSenderId: "756307346468",
-        appId: "1:756307346468:web:7a2f987064bdf4d7a804b1",
-        measurementId: "G-KPV28EBFJB"
-    };
+    const auth = supabase?.auth;
+    let currentAuthUser = null;
+    const createAdminUser = async payload => ({ data: await invokeAdminFunction('create-admin-user', payload) });
+    const updateAdminUser = async payload => invokeAdminFunction('update-admin-user', payload);
+    const publishCardapio = async payload => invokeAdminFunction('publish-cardapio', payload);
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const functions = getFunctions(app);
-    const createAdminUser = httpsCallable(functions, 'createAdminUser');
-    const updateAdminUser = httpsCallable(functions, 'updateAdminUser');
+    async function getMenuRecord(scope) {
+        const { data, error } = await supabase.from('cardapios')
+            .select('scope_key,format,content,storage_path,file_name,published,updated_at')
+            .eq('scope_key', scope).maybeSingle();
+        if (error) throw error;
+        return data ? {
+            format: data.format, content: data.content, storagePath: data.storage_path,
+            fileName: data.file_name, atualizadoEm: data.updated_at, published: data.published
+        } : null;
+    }
+
+    async function getPublishedPdfBlob(scope) {
+        const { data, error } = await supabase.functions.invoke('menu-download-url', { body: { scope_key: scope } });
+        if (error || !data?.url) throw error || new Error('menu_download_unavailable');
+        const response = await fetch(data.url);
+        if (!response.ok) throw new Error('menu_download_failed');
+        return response.blob();
+    }
+
+    function mapProfileRow(row) { return { ...toAppProfile(row), uid: row.id }; }
 
     const restaurantByScope = {
         leCafe: { id: 'lecafe', name: 'Le Café' },
@@ -609,6 +855,7 @@
             sections: [
                 { id: 'dashboard', label: 'Dashboard' },
                 { id: 'usuarios', label: 'Usuários' },
+                { id: 'cardapios', label: 'Cardápios' },
                 { id: 'servicos', label: 'Serviços & Amenities' },
                 { id: 'eventos', label: 'Eventos' },
                 { id: 'calendario', label: 'Calendário Corporativo' }
@@ -643,12 +890,134 @@
     let authorizedProfile = null;
     let restaurantId = null;
     let profileSubscription = null;
+    let currentMenuRecord = null;
+    let currentMenuBlobUrl = null;
+    let selectedMenuScope = null;
 
+    function menuTargetScope() {
+        if (authorizedProfile?.perfil === 'admin_geral' && authorizedProfile.escopo === 'global') return selectedMenuScope;
+        if (authorizedProfile?.perfil === 'restaurante' && ['leCafe', 'thiane', 'laranjaLima', 'villani'].includes(authorizedProfile.escopo)) return authorizedProfile.escopo;
+        return null;
+    }
+
+    function showMenuFeedback(message, type = 'success') {
+        const feedback = document.getElementById('menu-feedback');
+        feedback.textContent = message;
+        feedback.className = `user-management-feedback ${type}`;
+        feedback.style.display = 'block';
+    }
+
+    async function loadCurrentMenu() {
+        const currentFile = document.getElementById('current-menu-file');
+        const editTextButton = document.getElementById('menu-edit-text-button');
+        const unpublishButton = document.getElementById('menu-unpublish-button');
+        editTextButton.hidden = true;
+        unpublishButton.hidden = true;
+        currentFile.textContent = 'Carregando cardápio...';
+        document.getElementById('menu-text-editor').replaceChildren();
+        document.getElementById('menu-text-preview').replaceChildren();
+        if (currentMenuBlobUrl) URL.revokeObjectURL(currentMenuBlobUrl);
+        currentMenuBlobUrl = null;
+
+        try {
+            const scope = menuTargetScope();
+            if (!scope) throw new Error('invalid_menu_scope');
+            currentMenuRecord = await getMenuRecord(scope);
+            if (!currentMenuRecord) {
+                currentFile.textContent = 'Nenhum cardápio publicado. Envie um PDF para publicar ou substituir o atual.';
+                return;
+            }
+
+            unpublishButton.hidden = false;
+            if (currentMenuRecord.format === 'text' && currentMenuRecord.content) {
+                currentFile.textContent = 'Cardápio em texto publicado.';
+                renderStructuredMenuIntoEditor(currentMenuRecord.content);
+                editTextButton.hidden = false;
+                return;
+            }
+            if (currentMenuRecord.format && currentMenuRecord.format !== 'pdf') {
+                currentFile.textContent = 'O formato do cardápio publicado não é reconhecido.';
+                return;
+            }
+            if (!currentMenuRecord.storagePath) {
+                currentFile.textContent = 'O PDF publicado não contém um caminho válido.';
+                return;
+            }
+
+            const menuBlob = await getPublishedPdfBlob(scope);
+            currentMenuBlobUrl = URL.createObjectURL(menuBlob);
+
+            const link = document.createElement('a');
+            link.href = currentMenuBlobUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = currentMenuRecord.fileName || 'Abrir cardápio publicado';
+            currentFile.replaceChildren(link);
+        } catch (error) {
+            console.error('Erro ao carregar cardápio:', error);
+            currentFile.textContent = 'Não foi possível carregar o cardápio publicado.';
+        }
+    }
     function stopProfileSubscription() {
         if (profileSubscription) {
             profileSubscription();
             profileSubscription = null;
         }
+    }
+
+    async function loadServicesMenuOverview() {
+        const list = document.getElementById('services-menu-list');
+        const status = document.getElementById('services-menu-status');
+        status.textContent = 'Carregando cardápios publicados...';
+        list.replaceChildren();
+
+        const records = await Promise.allSettled(Object.entries(restaurantByScope).map(async ([scope, restaurant]) => {
+            const menu = await getMenuRecord(scope);
+            if (!menu || !menu.published) return null;
+            if (menu.format === 'text' && Array.isArray(menu.content?.blocks) && menu.content.blocks.length > 0) {
+                return { restaurant, format: 'Cardápio em texto', menu };
+            }
+            const expectedPath = new RegExp(`^cardapios/${scope}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.pdf$`);
+            if ((!menu.format || menu.format === 'pdf') && expectedPath.test(menu.storagePath) && typeof menu.fileName === 'string') {
+                return { restaurant, format: 'Arquivo PDF', menu };
+            }
+            return null;
+        }));
+
+        const published = records
+            .filter(result => result.status === 'fulfilled' && result.value)
+            .map(result => result.value);
+        const errors = records.some(result => result.status === 'rejected');
+        if (!published.length) {
+            status.textContent = errors
+                ? 'Não foi possível consultar os cardápios agora.'
+                : 'Nenhum cardápio publicado no momento.';
+            return;
+        }
+
+        for (const entry of published) {
+            const card = document.createElement('article');
+            card.className = 'service-menu-card';
+            const title = document.createElement('h4');
+            title.textContent = entry.restaurant.name;
+            const format = document.createElement('p');
+            format.textContent = entry.format;
+            card.append(title, format);
+            if (entry.menu.atualizadoEm) {
+                const updated = document.createElement('p');
+                updated.textContent = `Atualizado em ${new Date(entry.menu.atualizadoEm).toLocaleDateString('pt-BR')}`;
+                card.appendChild(updated);
+            }
+            const link = document.createElement('a');
+            link.className = 'service-menu-link';
+            link.href = 'cardapios.html';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'Visualizar cardápios publicados';
+            card.appendChild(link);
+            list.appendChild(card);
+        }
+        status.textContent = `${published.length} cardápio(s) publicado(s).`;
     }
 
     function showPanelSection(section) {
@@ -660,8 +1029,12 @@
             ? 'panel-view-dashboard'
             : section.id === 'usuarios'
                 ? 'panel-view-usuarios'
+            : section.id === 'servicos'
+                ? 'panel-view-servicos'
             : section.id === 'cardapios'
                 ? 'panel-view-cardapios'
+            : section.id === 'eventos'
+                ? 'panel-view-eventos'
                 : 'panel-view-placeholder';
         const targetView = document.getElementById(viewId);
         if (viewId === 'panel-view-placeholder') {
@@ -677,6 +1050,9 @@
         });
 
         if (section.id === 'usuarios') loadUsers();
+        if (section.id === 'cardapios') loadCurrentMenu();
+        if (section.id === 'servicos') loadServicesMenuOverview();
+        if (section.id === 'eventos') initializeEventsAdmin(supabase, authorizedProfile);
     }
 
     function buildPanelNavigation(profileName) {
@@ -710,18 +1086,46 @@
 
     function userOperationError(error) {
         switch (error.code) {
-            case 'functions/already-exists':
-                return 'Já existe uma conta com esse email.';
-            case 'functions/failed-precondition':
+            case 'already-exists':
+                return 'Este e-mail já está associado a uma conta ou cadastro. Confira a lista antes de tentar novamente.';
+            case 'failed-precondition':
                 return 'A operação não pode ser concluída. Verifique se há outro Admin Geral ativo e se a conta de autenticação está habilitada.';
-            case 'functions/permission-denied':
-                return 'A operação não é permitida para sua conta.';
-            case 'functions/invalid-argument':
-                return 'Confira os dados e a combinação de perfil e escopo.';
-            case 'functions/not-found':
+            case 'permission-denied':
+                return 'Sua conta não tem autorização ativa para administrar usuários.';
+            case 'invalid-argument':
+                return 'Confira o formato do e-mail, o perfil e o escopo selecionados.';
+            case 'not-found':
                 return 'O cadastro selecionado não foi encontrado.';
+            case 'unauthenticated':
+                return 'Sua sessão expirou. Entre novamente no painel.';
+            case 'resource-exhausted':
+                return 'O serviço recebeu muitas solicitações. Aguarde um pouco e tente novamente.';
+            case 'unavailable':
+            case 'deadline-exceeded':
+                return 'O serviço está temporariamente indisponível. Atualize a lista antes de repetir a criação.';
+            case 'auth-status-sync-failed':
+                return 'O perfil foi atualizado, mas o estado de autenticação não foi sincronizado. Atualize a lista e peça ao suporte para verificar a conta antes de novo acesso.';
+            case 'aborted':
+                return 'O cadastro mudou durante a operação. Atualize a lista e tente novamente.';
+            case 'internal':
+                return 'O servidor não conseguiu concluir o cadastro. Atualize a lista antes de tentar novamente.';
             default:
-                return 'Não foi possível concluir a operação. Tente novamente.';
+                return 'Não foi possível concluir o cadastro. Atualize a lista e tente novamente; se persistir, contate o suporte.';
+        }
+    }
+
+    function passwordResetErrorMessage(error) {
+        switch (error?.code) {
+            case 'invalid-argument':
+                return 'Confira o endereço de e-mail cadastrado.';
+            case 'over_email_send_rate_limit':
+                return 'Aguarde antes de solicitar outro e-mail de configuração.';
+            case 'fetch_error':
+                return 'Verifique a conexão e solicite o e-mail novamente pela tela de login.';
+            case 'redirect_to_not_allowed':
+                return 'A configuração dos links de e-mail do Supabase precisa ser revisada.';
+            default:
+                return 'A pessoa pode solicitar um novo e-mail pela opção de recuperação de senha na tela de login.';
         }
     }
 
@@ -779,7 +1183,7 @@
                 });
 
                 const actionsCell = document.createElement('td');
-                if (user.uid === auth.currentUser?.uid) {
+                if (user.uid === currentAuthUser?.id) {
                     const selfLabel = document.createElement('span');
                     selfLabel.className = 'user-self-label';
                     selfLabel.textContent = 'Sua conta';
@@ -812,8 +1216,10 @@
             if (authorizedProfile?.perfil !== 'admin_geral' || authorizedProfile?.escopo !== 'global') {
                 throw new Error('Acesso não autorizado à lista de usuários.');
             }
-            const snapshot = await getDocs(collection(db, 'usuarios'));
-            usersCache = snapshot.docs.map(userDoc => ({ uid: userDoc.id, ...userDoc.data() }));
+            const { data, error } = await supabase.from('profiles')
+                .select('id,full_name,email,role,scope_key,status').order('full_name');
+            if (error) throw error;
+            usersCache = (data || []).map(mapProfileRow);
             renderUsers();
         } catch (error) {
             console.error('Erro ao carregar usuários:', error);
@@ -825,12 +1231,12 @@
             errorCell.textContent = 'Não foi possível carregar os usuários.';
             errorRow.appendChild(errorCell);
             tbody.appendChild(errorRow);
-            setUserFeedback('Falha ao consultar os cadastros. Verifique o acesso ao Firestore.', 'error');
+            setUserFeedback('Falha ao consultar os cadastros. Verifique o acesso administrativo.', 'error');
         }
     }
 
     function beginUserEdit(user) {
-        if (user.uid === auth.currentUser?.uid) {
+        if (user.uid === currentAuthUser?.id) {
             setUserFeedback('Não é permitido alterar o próprio cadastro.', 'error');
             return;
         }
@@ -860,7 +1266,7 @@
         if (!window.confirm(`Confirma ${verb} o acesso de ${user.nome}?`)) return;
 
         try {
-            await updateAdminUser({
+            const result = await updateAdminUser({
                 uid: user.uid,
                 nome: user.nome,
                 perfil: user.perfil,
@@ -868,15 +1274,41 @@
                 status
             });
             await loadUsers();
-            setUserFeedback(`Usuário ${status === 'ativo' ? 'desbloqueado' : 'bloqueado'} com sucesso.`);
+            setUserFeedback(result.authStatusSynced === false
+                ? 'Perfil bloqueado; as regras do banco e as funções já negam acesso. A revogação da sessão Auth precisa ser repetida.'
+                : `Usuário ${status === 'ativo' ? 'desbloqueado' : 'bloqueado'} com sucesso.`,
+            result.authStatusSynced === false ? 'error' : 'success');
         } catch (error) {
             console.error('Erro ao alterar status do usuário:', error);
             setUserFeedback(userOperationError(error), 'error');
         }
     }
 
+    const newRestaurantDialog = document.getElementById('new-restaurant-dialog');
+    const newRestaurantForm = document.getElementById('new-restaurant-form');
+    const newRestaurantName = document.getElementById('new-restaurant-name');
+    const newRestaurantFeedback = document.getElementById('new-restaurant-feedback');
+
+    document.getElementById('open-new-restaurant-dialog').addEventListener('click', () => {
+        newRestaurantForm.reset();
+        newRestaurantFeedback.hidden = true;
+        newRestaurantDialog.showModal();
+        newRestaurantName.focus();
+    });
+
+    document.getElementById('cancel-new-restaurant').addEventListener('click', () => {
+        newRestaurantDialog.close();
+    });
+
+    newRestaurantForm.addEventListener('submit', event => {
+        event.preventDefault();
+        newRestaurantFeedback.textContent = 'A integração do cadastro de restaurantes será feita posteriormente. Nenhum restaurante foi criado.';
+        newRestaurantFeedback.hidden = false;
+    });
+
     document.getElementById('new-user-profile').addEventListener('change', event => {
         populateScopeSelect(event.currentTarget, document.getElementById('new-user-scope'));
+        document.getElementById('open-new-restaurant-dialog').hidden = event.currentTarget.value !== 'restaurante';
     });
 
     document.getElementById('edit-user-profile').addEventListener('change', event => {
@@ -894,24 +1326,18 @@
 
         try {
             const result = await createAdminUser({ nome: name, email, perfil: profile, escopo: scope });
-            let resetEmailSent = true;
-            try {
-                await sendPasswordResetEmail(auth, result.data.email);
-            } catch (emailError) {
-                resetEmailSent = false;
-                console.error('Usuário criado, mas o email de configuração de senha falhou:', emailError);
-            }
-
             event.currentTarget.reset();
             document.getElementById('new-user-scope').replaceChildren();
             document.getElementById('new-user-scope').disabled = true;
+            document.getElementById('open-new-restaurant-dialog').hidden = true;
             await loadUsers();
-            setUserFeedback(resetEmailSent
-                ? 'Usuário criado e email enviado para configurar a senha.'
-                : 'Usuário criado, mas o email não foi enviado. A pessoa pode solicitar a redefinição na tela de login.',
-            resetEmailSent ? 'success' : 'error');
+            setUserFeedback(result.data.invitationSent
+                ? 'Usuário criado e convite enviado para configurar a senha.'
+                : 'Usuário criado. A configuração da senha pode ser solicitada na tela de login.');
         } catch (error) {
-            console.error('Erro ao criar usuário:', error);
+            console.error('A chamada de provisionamento de usuário falhou.', {
+                code: String(error?.code || 'unknown'),
+            });
             setUserFeedback(userOperationError(error), 'error');
         } finally {
             button.disabled = false;
@@ -925,7 +1351,7 @@
         button.disabled = true;
 
         try {
-            await updateAdminUser({
+            const result = await updateAdminUser({
                 uid,
                 nome: document.getElementById('edit-user-name').value.trim(),
                 perfil: document.getElementById('edit-user-profile').value,
@@ -934,7 +1360,10 @@
             });
             cancelUserEdit();
             await loadUsers();
-            setUserFeedback('Cadastro atualizado com sucesso.');
+            setUserFeedback(result.authStatusSynced === false
+                ? 'Perfil atualizado e acesso bloqueado por RLS/funções; a revogação da sessão Auth precisa ser repetida.'
+                : 'Cadastro atualizado com sucesso.',
+            result.authStatusSynced === false ? 'error' : 'success');
         } catch (error) {
             console.error('Erro ao atualizar usuário:', error);
             setUserFeedback(userOperationError(error), 'error');
@@ -945,8 +1374,11 @@
 
     document.getElementById('cancel-user-edit').addEventListener('click', cancelUserEdit);
 
-    // Validação de sessão do parceiro
-    onAuthStateChanged(auth, async (user) => {
+    // Validação da sessão Supabase e do perfil ativo
+    auth?.onAuthStateChange((_event, session) => {
+        const user = session?.user;
+        currentAuthUser = user || null;
+        window.setTimeout(async () => {
         if (!user) {
             stopProfileSubscription();
             window.location.href = 'admin.html';
@@ -954,16 +1386,18 @@
         }
 
         try {
-            const userDoc = await getDoc(doc(db, 'usuarios', user.uid));
-            if (!userDoc.exists()) {
-                await signOut(auth);
+            if (!supabaseReady) throw new Error('Supabase não configurado');
+            const { data: row, error: profileError } = await supabase.from('profiles')
+                .select('id,full_name,email,role,scope_key,status').eq('id', user.id).maybeSingle();
+            if (profileError || !row) {
+                await auth.signOut();
                 window.location.href = 'admin.html?acesso=nao-cadastrado';
                 return;
             }
 
-            const profile = userDoc.data();
+            const profile = mapProfileRow(row);
             if (profile.status !== 'ativo' || !validScopes[profile.perfil]?.includes(profile.escopo)) {
-                await signOut(auth);
+                await auth.signOut();
                 window.location.href = 'admin.html?acesso=invalido';
                 return;
             }
@@ -978,84 +1412,443 @@
             if (profile.perfil === 'restaurante') {
                 restaurantId = restaurantByScope[profile.escopo].id;
                 document.getElementById('restaurant-name').innerText = restaurantByScope[profile.escopo].name;
+                document.getElementById('restaurant-name-text').textContent = restaurantByScope[profile.escopo].name;
+                document.getElementById('menu-destination-label').hidden = true;
+                document.getElementById('menu-destination').hidden = true;
+            } else if (profile.perfil === 'admin_geral' && profile.escopo === 'global') {
+                selectedMenuScope = document.getElementById('menu-destination').value;
+                document.getElementById('menu-destination-label').hidden = false;
+                document.getElementById('menu-destination').hidden = false;
+                document.getElementById('restaurant-name').innerText = 'Cardápio gerenciado pelo Admin Geral';
+                document.getElementById('restaurant-name-text').textContent = 'Restaurante selecionado';
             }
 
             stopProfileSubscription();
-            profileSubscription = onSnapshot(doc(db, 'usuarios', user.uid), async snapshot => {
-                const currentProfile = snapshot.exists() ? snapshot.data() : null;
+            const profileChannel = supabase.channel(`profile-${user.id}`)
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles', filter: `id=eq.${user.id}` }, async payload => {
+                const currentProfile = payload.new ? mapProfileRow(payload.new) : null;
                 const accessStillMatches = currentProfile?.status === 'ativo' &&
                     currentProfile.perfil === profile.perfil &&
                     currentProfile.escopo === profile.escopo;
 
                 if (!accessStillMatches) {
                     stopProfileSubscription();
-                    await signOut(auth);
+                    await auth.signOut();
                     window.location.href = 'admin.html?acesso=invalido';
                     return;
                 }
 
                 authorizedProfile = currentProfile;
                 document.getElementById('user-badge').innerText = currentProfile.nome || user.email;
-            }, async error => {
-                console.error('Erro ao acompanhar o cadastro administrativo:', error);
-                stopProfileSubscription();
-                await signOut(auth);
-                window.location.href = 'admin.html?acesso=erro';
+            }).subscribe(status => {
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    console.error('Não foi possível acompanhar atualizações do perfil.');
+                }
             });
+            profileSubscription = () => supabase.removeChannel(profileChannel);
         } catch (error) {
             console.error('Erro ao validar cadastro administrativo:', error);
             stopProfileSubscription();
-            await signOut(auth);
+            await auth.signOut();
             window.location.href = 'admin.html?acesso=erro';
         }
+        }, 0);
     });
 
-    // Salvar Link no Firestore
+    // Enviar para a área privada e solicitar validação e publicação no backend.
     window.handleSaveMenu = async function(e) {
         e.preventDefault();
-        if (authorizedProfile?.perfil !== 'restaurante' || !restaurantId) {
-            alert('Seu perfil não tem permissão para publicar cardápios.');
+        const scope = menuTargetScope();
+        if (!scope || !currentAuthUser) {
+            showMenuFeedback('Seu perfil não tem permissão para publicar cardápios.', 'error');
             return;
         }
-        const menuLink = document.getElementById('menuLink').value;
+
+        const menuFile = document.getElementById('menuFile').files[0];
         const alertBox = document.getElementById('success-alert');
-        const btnSave = document.querySelector('.btn-save');
+        const btnSave = document.getElementById('menu-save-button');
 
-        if (!menuLink) {
-            alert("Por favor, insira uma URL válida para o cardápio.");
+        if (!menuFile || !menuFile.name.toLowerCase().endsWith('.pdf')) {
+            showMenuFeedback('Selecione um arquivo com extensão PDF.', 'error');
+            return;
+        }
+        if (menuFile.size > 20 * 1024 * 1024) {
+            showMenuFeedback('O arquivo excede o limite de 20 MiB.', 'error');
             return;
         }
 
+        const stagingPath = `staging/${currentAuthUser.id}/${crypto.randomUUID()}.pdf`;
         try {
-            btnSave.innerText = "Salvando...";
+            btnSave.innerText = 'Enviando e validando...';
             btnSave.disabled = true;
-
-            // Grava o link no banco em tempo real
-            await setDoc(doc(db, "cardapios", restaurantId), {
-                link: menuLink,
-                atualizadoEm: new Date().toISOString()
+            alertBox.style.display = 'none';
+            const { error: uploadError } = await supabase.storage.from('cardapios').upload(stagingPath, menuFile, {
+                contentType: 'application/pdf', upsert: false
             });
+            if (uploadError) throw uploadError;
+            await publishCardapio({ format: 'pdf', storagePath: stagingPath, fileName: menuFile.name,
+                ...(authorizedProfile.perfil === 'admin_geral' ? { scope_key: scope } : {}) });
 
-            document.getElementById('menuLink').value = '';
+            document.getElementById('menuFile').value = '';
+            await loadCurrentMenu();
+            alertBox.textContent = 'Cardápio validado e publicado com sucesso.';
             alertBox.style.display = 'block';
-            setTimeout(() => { alertBox.style.display = 'none'; }, 4000);
-
+            showMenuFeedback('O novo PDF publicado já está disponível para consulta.', 'success');
         } catch (error) {
-            console.error("Erro ao salvar cardápio:", error);
-            alert("Erro ao salvar no banco de dados.");
+            console.error('Erro ao publicar cardápio:', error);
+            try {
+                await supabase.storage.from('cardapios').remove([stagingPath]);
+            } catch (cleanupError) {
+                console.warn('Não foi possível remover o arquivo pendente:', cleanupError);
+            }
+            showMenuFeedback(error.code === 'invalid-argument' || error.code === 'invalid_pdf_or_too_large'
+                ? 'O arquivo não passou pela validação de PDF ou excede o tamanho permitido.'
+                : 'Não foi possível publicar o cardápio. Tente novamente.', 'error');
         } finally {
-            btnSave.innerText = "Publicar Novo Cardápio";
+            btnSave.innerText = 'Publicar cardápio';
             btnSave.disabled = false;
         }
     };
+    // Editor estruturado com publicação validada pela Edge Function.
+    const menuTextEditor = document.getElementById('menu-text-editor');
+    const menuTextPreview = document.getElementById('menu-text-preview');
+    const textMode = document.getElementById('menu-text-mode');
+    const previewMode = document.getElementById('menu-text-preview-mode');
+    const pdfMode = document.getElementById('menu-pdf-mode');
+    const pdfModeButton = document.getElementById('menu-pdf-mode-button');
+    const textModeButton = document.getElementById('menu-text-mode-button');
 
+    function setMenuMode(mode) {
+        const isPdf = mode === 'pdf';
+        pdfMode.hidden = !isPdf;
+        textMode.hidden = isPdf;
+        previewMode.hidden = true;
+        pdfModeButton.setAttribute('aria-pressed', String(isPdf));
+        textModeButton.setAttribute('aria-pressed', String(!isPdf));
+    }
+    pdfModeButton.addEventListener('click', () => setMenuMode('pdf'));
+    textModeButton.addEventListener('click', () => setMenuMode('text'));
+
+    function appendWhatsAppInline(parent, text) {
+        const pattern = /\*\*([^*\n]+)\*\*|__([^_\n]+)__|\*([^*\n]+)\*|_([^_\n]+)_/g;
+        let cursor = 0;
+        for (const match of text.matchAll(pattern)) {
+            if (match.index > cursor) parent.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+            const boldText = match[1] || match[2];
+            const element = document.createElement(boldText ? 'strong' : 'em');
+            element.textContent = boldText || match[3] || match[4];
+            parent.appendChild(element);
+            cursor = match.index + match[0].length;
+        }
+        if (cursor < text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
+    }
+
+    function appendPlainText(parent, text) {
+        const lines = text.replace(/\r\n?/g, '\n').split('\n').map(line => line.replace(/[ \t]*\\$/, ''));
+        let paragraph = null;
+        for (const line of lines) {
+            if (!line.trim()) {
+                paragraph = null;
+                continue;
+            }
+            if (!paragraph) {
+                paragraph = document.createElement('p');
+                parent.appendChild(paragraph);
+            } else {
+                paragraph.appendChild(document.createElement('br'));
+            }
+            appendWhatsAppInline(paragraph, line);
+        }
+    }
+
+    function refreshMenuPreview() {
+        const fragment = document.createDocumentFragment();
+        for (const child of menuTextEditor.childNodes) {
+            const safeNode = copyAllowedEditorNode(child);
+            if (safeNode) fragment.appendChild(safeNode);
+        }
+        menuTextPreview.replaceChildren(fragment);
+    }
+
+    function copyAllowedEditorNode(node) {
+        if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || '');
+        if (node.nodeType !== Node.ELEMENT_NODE) return null;
+        const allowed = new Set(['P', 'DIV', 'BR', 'STRONG', 'B', 'EM', 'I', 'UL', 'OL', 'LI', 'HR']);
+        const tag = node.tagName;
+        if (!allowed.has(tag)) {
+            const fragment = document.createDocumentFragment();
+            for (const child of node.childNodes) {
+                const safeChild = copyAllowedEditorNode(child);
+                if (safeChild) fragment.appendChild(safeChild);
+            }
+            return fragment;
+        }
+        const safeElement = document.createElement(tag.toLowerCase());
+        for (const child of node.childNodes) {
+            const safeChild = copyAllowedEditorNode(child);
+            if (safeChild) safeElement.appendChild(safeChild);
+        }
+        return safeElement;
+    }
+
+    function serializeInlineNodes(nodes, marks = []) {
+        const runs = [];
+        for (const node of nodes) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                if (node.nodeValue) {
+                    const type = marks.includes('bold') && marks.includes('italic') ? 'boldItalic'
+                        : marks.includes('bold') ? 'bold'
+                            : marks.includes('italic') ? 'italic' : 'text';
+                    runs.push({ type, text: node.nodeValue });
+                }
+                continue;
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) continue;
+            const tag = node.tagName;
+            if (tag === 'BR') {
+                runs.push({ type: 'break' });
+            } else if (['STRONG', 'B', 'EM', 'I'].includes(tag)) {
+                const nextMarks = [...marks, ['STRONG', 'B'].includes(tag) ? 'bold' : 'italic'];
+                runs.push(...serializeInlineNodes(node.childNodes, nextMarks));
+            } else if (['SPAN', 'P', 'DIV'].includes(tag)) {
+                runs.push(...serializeInlineNodes(node.childNodes, marks));
+            }
+        }
+        return runs;
+    }
+
+    function serializeMenuEditor() {
+        const blocks = [];
+        for (const node of menuTextEditor.childNodes) {
+            if (node.nodeType === Node.TEXT_NODE) {
+                if (node.nodeValue.trim()) blocks.push({ type: 'paragraph', runs: [{ type: 'text', text: node.nodeValue }] });
+                continue;
+            }
+            if (node.nodeType !== Node.ELEMENT_NODE) continue;
+            if (node.tagName === 'HR') {
+                blocks.push({ type: 'separator' });
+            } else if (node.tagName === 'UL' || node.tagName === 'OL') {
+                const items = [...node.children]
+                    .filter(child => child.tagName === 'LI')
+                    .map(item => serializeInlineNodes(item.childNodes));
+                if (items.length) blocks.push({ type: 'list', ordered: node.tagName === 'OL', items });
+            } else if (['P', 'DIV'].includes(node.tagName)) {
+                blocks.push({ type: 'paragraph', runs: serializeInlineNodes(node.childNodes) });
+            }
+        }
+        return { blocks };
+    }
+
+    function appendStructuredRuns(parent, runs) {
+        if (!Array.isArray(runs)) return;
+        for (const run of runs) {
+            if (!run || typeof run !== 'object') continue;
+            if (run.type === 'break') {
+                parent.appendChild(document.createElement('br'));
+            } else if (['text', 'bold', 'italic', 'boldItalic'].includes(run.type) && typeof run.text === 'string') {
+                let node = document.createTextNode(run.text);
+                if (run.type === 'italic' || run.type === 'boldItalic') {
+                    const italic = document.createElement('em');
+                    italic.appendChild(node);
+                    node = italic;
+                }
+                if (run.type === 'bold' || run.type === 'boldItalic') {
+                    const bold = document.createElement('strong');
+                    bold.appendChild(node);
+                    node = bold;
+                }
+                parent.appendChild(node);
+            }
+        }
+    }
+
+    function renderStructuredMenuIntoEditor(content) {
+        const fragment = document.createDocumentFragment();
+        if (!content || !Array.isArray(content.blocks)) return;
+        for (const block of content.blocks) {
+            if (block?.type === 'paragraph') {
+                const paragraph = document.createElement('p');
+                appendStructuredRuns(paragraph, block.runs);
+                fragment.appendChild(paragraph);
+            } else if (block?.type === 'separator') {
+                fragment.appendChild(document.createElement('hr'));
+            } else if (block?.type === 'list' && Array.isArray(block.items)) {
+                const list = document.createElement(block.ordered ? 'ol' : 'ul');
+                for (const runs of block.items) {
+                    const item = document.createElement('li');
+                    appendStructuredRuns(item, runs);
+                    list.appendChild(item);
+                }
+                fragment.appendChild(list);
+            }
+        }
+        menuTextEditor.replaceChildren(fragment);
+        refreshMenuPreview();
+    }
+
+    menuTextEditor.addEventListener('paste', event => {
+        event.preventDefault();
+        const plainText = event.clipboardData?.getData('text/plain') || '';
+        const selection = window.getSelection();
+        if (!selection || selection.rangeCount === 0) return;
+        const range = selection.getRangeAt(0);
+        if (!menuTextEditor.contains(range.commonAncestorContainer)) return;
+        range.deleteContents();
+        const fragment = document.createDocumentFragment();
+        appendPlainText(fragment, plainText);
+        const lastInserted = fragment.lastChild;
+        range.insertNode(fragment);
+        if (lastInserted) {
+            range.setStartAfter(lastInserted);
+            range.collapse(true);
+            selection.removeAllRanges();
+            selection.addRange(range);
+        }
+        refreshMenuPreview();
+    });
+
+    document.querySelectorAll('[data-editor-command]').forEach(button => {
+        button.addEventListener('mousedown', event => event.preventDefault());
+        button.addEventListener('click', () => {
+            menuTextEditor.focus();
+            document.execCommand(button.dataset.editorCommand, false, null);
+            refreshMenuPreview();
+        });
+    });
+    menuTextEditor.addEventListener('input', refreshMenuPreview);
+    document.getElementById('menu-text-preview-button').addEventListener('click', () => {
+        refreshMenuPreview();
+        textMode.hidden = true;
+        previewMode.hidden = false;
+    });
+    document.getElementById('menu-text-back-button').addEventListener('click', () => {
+        previewMode.hidden = true;
+        textMode.hidden = false;
+        menuTextEditor.focus();
+    });
+
+    const exampleMenuMessage = `Bom diaaa, pessoal! 🍊
+
+**CARDÁPIO DO DIA**
+
+• Pernil acebolado
+• Polenta com linguiça
+• Farofa
+• Purê de batata
+• Penne ao pomodoro
+• Berinjela à milanesa
+
+° Arroz integral
+° Arroz branco
+° Frango grelhado
+° Batata frita
+
+🍲 **MARMITA — MONTE VOCÊ MESMO**
+
+R$ 30,00 ou R$ 32,00 com salada.
+
+🍱 **MARMITA PRONTA — R$ 24,90**
+
+⏰ Pedidos até às 11h.
+Retirada a partir das 11h40.
+
+**Opção 1**
+
+Arroz + Feijão + Filé de frango.
+
+Guarnição: penne ao pomodoro ou purê de batata.
+
+**Opção 2**
+
+Arroz + feijão + pernil com cebola.
+
+Guarnição: penne ao pomodoro ou purê de batata.
+
+➕ **ADICIONAIS**
+
+🥗 Salada de folhas + tomate — R$ 4,00
+🍟 Batata frita extra — R$ 4,00
+
+**Outras opções:**
+
+🍳 Omelete + Salada por R$ 29,00
+🍔 Hambúrguer + Batata frita por R$ 39,00
+🥬 PF vegano por R$ 29,00`;
+    document.getElementById('menu-text-example-button').addEventListener('click', () => {
+        menuTextEditor.replaceChildren();
+        appendPlainText(menuTextEditor, exampleMenuMessage);
+        refreshMenuPreview();
+    });
+    document.getElementById('menu-edit-text-button').addEventListener('click', () => {
+        if (currentMenuRecord?.format !== 'text') return;
+        renderStructuredMenuIntoEditor(currentMenuRecord.content);
+        setMenuMode('text');
+    });
+
+    document.getElementById('menu-destination').addEventListener('change', event => {
+        selectedMenuScope = event.currentTarget.value;
+        const destinationName = restaurantByScope[selectedMenuScope]?.name || selectedMenuScope;
+        document.getElementById('restaurant-name').textContent = destinationName;
+        document.getElementById('restaurant-name-text').textContent = destinationName;
+        loadCurrentMenu();
+    });
+
+    const textPublishButton = document.getElementById('menu-text-publish-button');
+    textPublishButton.addEventListener('click', async () => {
+        const scope = menuTargetScope();
+        if (!scope || !currentAuthUser) {
+            showMenuFeedback('Seu perfil não tem permissão para publicar cardápios.', 'error');
+            return;
+        }
+        textPublishButton.disabled = true;
+        document.getElementById('menu-text-preview-feedback').textContent = 'Validando e publicando cardápio...';
+        try {
+            const content = serializeMenuEditor();
+            await publishCardapio({ format: 'text', content,
+                ...(authorizedProfile.perfil === 'admin_geral' ? { scope_key: scope } : {}) });
+            await loadCurrentMenu();
+            document.getElementById('menu-text-preview-feedback').textContent = 'Cardápio em texto publicado e disponível para consulta.';
+            showMenuFeedback('Cardápio em texto publicado com sucesso.', 'success');
+        } catch (error) {
+            console.error('Erro ao publicar cardápio em texto:', error);
+            document.getElementById('menu-text-preview-feedback').textContent = 'Não foi possível publicar. Revise o conteúdo e tente novamente.';
+            showMenuFeedback(error.code === 'invalid-argument'
+                ? 'O conteúdo está vazio, excede o limite permitido ou contém marcações não aceitas.'
+                : 'Não foi possível publicar o cardápio. A versão anterior continua publicada.', 'error');
+        } finally {
+            textPublishButton.disabled = false;
+        }
+    });
+
+    document.getElementById('menu-unpublish-button').addEventListener('click', async event => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const scope = menuTargetScope();
+            if (!scope) throw new Error('invalid_menu_scope');
+            await publishCardapio({ action: 'unpublish',
+                ...(authorizedProfile.perfil === 'admin_geral' ? { scope_key: scope } : {}) });
+            await loadCurrentMenu();
+            showMenuFeedback('Cardápio despublicado.', 'success');
+        } catch (error) {
+            console.error('Erro ao despublicar cardápio:', error);
+            showMenuFeedback('Não foi possível despublicar. O cardápio atual continua disponível.', 'error');
+        } finally {
+            button.disabled = false;
+        }
+    });
     // Logout
     window.handleLogout = function() {
         stopProfileSubscription();
-        signOut(auth).then(() => {
+        if (!auth) {
+            window.location.href = 'admin.html';
+            return;
+        }
+        auth.signOut().then(() => {
             window.location.href = 'admin.html';
         });
     };
 </script>
+    <script src="mobile-experience.js" defer></script>
 </body>
 </html>

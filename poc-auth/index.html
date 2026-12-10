@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPQD 360 | Prova de autenticação Supabase</title>
+  <style>
+    :root { color-scheme: light; font-family: Arial, sans-serif; color: #17324d; background: #f4f7fa; }
+    body { margin: 0; padding: 24px; }
+    main { max-width: 680px; margin: 0 auto; }
+    section { background: white; border: 1px solid #dbe4ec; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    h1, h2 { margin-top: 0; }
+    label { display: block; font-weight: 600; margin: 12px 0 5px; }
+    input { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #b7c6d3; border-radius: 6px; }
+    button { margin: 12px 8px 0 0; padding: 10px 14px; border: 0; border-radius: 6px; background: #176b87; color: white; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: wait; }
+    [hidden] { display: none !important; }
+    pre { overflow-wrap: anywhere; white-space: pre-wrap; background: #f4f7fa; padding: 12px; border-radius: 6px; }
+    #feedback { min-height: 1.5em; }
+    #session-status { color: #405d73; overflow-wrap: anywhere; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Prova isolada de autenticação</h1>
+    <p>Esta página usa somente o Supabase local. Não altera o login do CPQD 360.</p>
+
+    <section>
+      <h2>Conexão local</h2>
+      <label for="supabase-url">Supabase API URL</label>
+      <input id="supabase-url" type="url" value="http://127.0.0.1:55421" autocomplete="off">
+      <label for="supabase-key">Chave publicável local</label>
+      <input id="supabase-key" type="password" autocomplete="off" spellcheck="false">
+      <button id="connect-button" type="button">Conectar</button>
+    </section>
+
+    <section id="auth-section" hidden>
+      <h2>Conta fictícia do Supabase local</h2>
+      <p id="session-status" role="status">Sem sessão ativa.</p>
+      <form id="login-form">
+        <label for="email">E-mail da conta de teste</label>
+        <input id="email" type="email" autocomplete="username" required>
+        <label for="password">Senha</label>
+        <input id="password" type="password" minlength="8" autocomplete="current-password" required>
+        <div class="actions">
+          <button id="login-button" type="submit">Entrar</button>
+          <button id="signup-button" type="button">Criar conta fictícia</button>
+          <button id="recover-button" type="button">Enviar recuperação</button>
+        </div>
+      </form>
+      <form id="new-password-form" hidden>
+        <label for="new-password">Nova senha</label>
+        <input id="new-password" type="password" minlength="8" autocomplete="new-password" required>
+        <button type="submit">Salvar nova senha</button>
+      </form>
+      <button id="check-profile-button" type="button" hidden>Validar perfil e permissões</button>
+      <button id="sign-out-button" type="button" hidden>Sair</button>
+      <pre id="profile-result" hidden></pre>
+      <p id="feedback" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <script type="module" src="./auth-poc.js"></script>
+</body>
+</html>
